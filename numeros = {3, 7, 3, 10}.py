@@ -1,0 +1,12 @@
+numeros = [3, 7, 3, 10]
+print(numeros.count(3))
+print(numeros.index(7))
+print(numeros)
+numeros.sort()
+print(numeros)
+numeros.reverse()
+print(numeros)
+copia = numeros.copy()
+print(copia)
+numeros.clear()
+print(numeros)
