@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python: Matrices (Listas de Listas)</title>
+<style>
+:root{
+  --bg:#0f1226;--panel:#181c3a;--panel2:#20254a;--text:#eef0ff;--muted:#a9aed6;--border:#2d3366;
+  --accent:#7c6cff;--accent2:#22d3ee;--good:#34d399;--bad:#f87171;--ink:#10122a;
+  --l7:#a78bfa;--l6:#38bdf8;--l5:#fb923c;--l4:#4ade80;--l3:#f472b6;--l2:#facc15;--l1:#2dd4bf;
+}
+[data-theme="light"]{
+  --bg:#f4f5ff;--panel:#ffffff;--panel2:#ebedff;--text:#1c2040;--muted:#555b8a;--border:#d3d8f4;
+  --accent:#5b49e6;--accent2:#0891b2;--good:#047857;--bad:#dc2626;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.topbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.2px}
+.brand span{color:var(--accent2)}
+#title{color:var(--muted);font-size:.9rem;flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:.85rem}
+.tbtn:hover{border-color:var(--accent)}
+.progress{height:4px;background:var(--panel2)}
+#bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+#stage{flex:1;overflow:auto;padding:22px 18px 30px}
+.slide{display:none;max-width:1100px;margin:0 auto}
+.slide.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.all .slide{display:block;margin-bottom:46px;padding-bottom:30px;border-bottom:1px dashed var(--border)}
+h1{font-size:2.3rem;margin:.2em 0}
+h2{font-size:1.7rem;margin:0 0 .3em}
+h3{margin:.2em 0 .4em}
+.lead{color:var(--muted);font-size:1.05rem;max-width:780px;margin-bottom:12px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+.card h3{margin-top:0}
+.tip{border-left:4px solid var(--accent2);background:var(--panel2);padding:10px 14px;border-radius:8px;margin:14px 0}
+.tip.warn{border-color:var(--l5)}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:600}
+.btn:hover{filter:brightness(1.1)}
+.btn.sec{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.btn:disabled{opacity:.4;cursor:default}
+.chip{background:var(--panel2);border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:.85rem}
+.chip:hover{border-color:var(--accent)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.c7{background:var(--l7)}.c6{background:var(--l6)}.c5{background:var(--l5)}.c4{background:var(--l4)}.c3{background:var(--l3)}.c2{background:var(--l2)}.c1{background:var(--l1)}
+.c7,.c6,.c5,.c4,.c3,.c2,.c1{color:var(--ink)}
+.cover{text-align:center;padding:40px 10px}
+.cover h1{font-size:2.8rem}
+.cover .stack{display:inline-flex;flex-direction:column;gap:6px;margin:24px 0;width:min(400px,90%)}
+.cover .stack div{padding:8px;border-radius:10px;font-weight:700;animation:pop .6s both}
+@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+.rt{font-size:.9rem}
+.rt td,.rt th{padding:6px 9px}
+.rt td.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.mat td{text-align:center;min-width:36px;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.mat td.hi{background:rgba(34,211,238,.35);border-color:var(--accent2)}
+.mat td.hir{background:rgba(251,146,60,.18);border-color:var(--l5)}
+.mat td.hid{background:rgba(167,139,250,.35);border-color:var(--l7)}
+.gd{position:relative}
+.gd::after{content:attr(data-gd);position:absolute;left:4px;bottom:calc(100% + 11px);background:var(--accent);color:#fff;font-size:.8rem;font-weight:700;line-height:1.3;padding:5px 11px;border-radius:8px;white-space:nowrap;z-index:6;pointer-events:none;animation:gdb 1.3s ease-in-out infinite;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.gd::before{content:"";position:absolute;left:22px;bottom:calc(100% + 5px);border:6px solid transparent;border-top-color:var(--accent);border-bottom:0;z-index:6;pointer-events:none;animation:gdb 1.3s ease-in-out infinite}
+.gd:not(.btn){outline:2px dashed var(--accent2);outline-offset:4px;border-radius:10px}
+.btn.gd{outline:2px solid var(--accent2);outline-offset:3px}
+@keyframes gdb{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.prac>.row,.prac>.chips{margin-top:26px}
+.pgl{margin-bottom:18px}
+.pgt{font-size:.88rem}
+.pgbar{height:7px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);margin:5px 0 8px;overflow:hidden}
+.pgbar i{display:block;height:100%;background:var(--accent2);transition:width .3s}
+.pgs{display:flex;flex-wrap:wrap;gap:6px;font-size:.76rem}
+.pgst{padding:2px 9px;border-radius:99px;border:1px solid var(--border);color:var(--muted)}
+.pgst.ok{border-color:var(--good);color:var(--good)}
+.pgst.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.card.alldone{border-color:var(--good);box-shadow:0 0 0 2px rgba(52,211,153,.35)}
+.card.alldone .pgbar i{background:var(--good)}
+.pgdone{margin-top:4px;padding:9px 12px;border-radius:8px;background:rgba(52,211,153,.18);border-left:4px solid var(--good);font-weight:700}
+.q{margin-bottom:14px}
+.q .opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.opt{text-align:left;background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:8px 12px}
+.opt:hover{border-color:var(--accent)}
+.opt.ok{background:rgba(52,211,153,.25);border-color:var(--good)}
+.opt.no{background:rgba(248,113,113,.25);border-color:var(--bad)}
+.fb{margin-top:6px;font-size:.9rem}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:8px;background:var(--panel);border-top:1px solid var(--border)}
+#counter{min-width:70px;text-align:center;color:var(--muted);white-space:nowrap}
+.nav .btn{white-space:nowrap}
+#dots{display:flex;gap:6px;align-items:center;min-width:30px;flex-wrap:wrap;justify-content:center;max-width:220px}
+#dots i{width:9px;height:9px;border-radius:50%;background:var(--border);display:block;transition:.25s}
+#dots i.on{background:var(--accent2);transform:scale(1.15)}
+#index{position:fixed;inset:0;background:rgba(5,6,20,.8);display:none;align-items:center;justify-content:center;z-index:10;padding:20px}
+#index.open{display:flex}
+#index .box{background:var(--panel);border:1px solid var(--border);border-radius:14px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:16px}
+#index button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--border);padding:8px 4px}
+#index button:hover{color:var(--accent2)}
+.rv{transition:opacity .5s ease,transform .5s ease}
+body:not(.all) .slide .rv:not(.in){opacity:0;transform:translateY(16px);visibility:hidden;pointer-events:none}
+.fb2{margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--panel2);border-left:4px solid var(--accent2);min-height:44px}
+.fb2.ok{border-color:var(--good)}.fb2.no{border-color:var(--bad)}
+.tname{font-weight:800;margin:10px 0 4px}
+.code{font:600 .88rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:6px 0;overflow-x:auto;white-space:pre;color:var(--text)}
+.kw{color:var(--l6);font-weight:800}
+.fn{color:var(--l5);font-weight:800}
+.sv{color:var(--good)}
+.nu{color:var(--l2)}
+.cm{color:var(--muted);font-style:italic}
+.sqlerr{border-left:4px solid var(--bad);background:rgba(248,113,113,.14);padding:9px 13px;border-radius:8px;margin:8px 0}
+.sqlok{border-left:4px solid var(--good);background:rgba(52,211,153,.14);padding:9px 13px;border-radius:8px;margin:8px 0}
+.out{font:600 .88rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0a0d1f;border:1px solid var(--border);border-radius:0 0 10px 10px;padding:8px 14px;margin:0;white-space:pre;color:#e2e8f0;border-top:none}
+[data-theme="light"] .out{background:#1e293b;color:#e2e8f0}
+.code+.out{margin-top:-7px}
+.out-label{font-size:.75rem;color:var(--muted);margin:6px 0 0}
+.card ul{margin:.3em 0 0;padding-left:1.15em}
+.card li{margin:4px 0}
+.ans{display:none;margin-top:8px;border-left:4px solid var(--good);background:var(--panel2);padding:8px 12px;border-radius:8px;font-size:.92rem}
+.ans.show{display:block}
+@media print{.topbar,.progress,.nav,#index{display:none!important}body{display:block;height:auto}#stage{overflow:visible}.slide{display:block!important;page-break-after:always;animation:none}.rv{opacity:1!important;transform:none!important;visibility:visible!important}}
+@media(max-width:520px){.nav{gap:6px;padding:8px 6px}.nav .btn{padding:8px 10px;font-size:.9rem}#counter{min-width:48px}#dots{max-width:90px}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Programación Básica <span>· Matrices en Python</span></div>
+  <div id="title"></div>
+  <button class="tbtn" id="btnIndex" title="I">Índice</button>
+  <button class="tbtn" id="btnRev">Revelar todo</button>
+  <button class="tbtn" id="btnAll">Ver todas</button>
+  <button class="tbtn" id="btnTheme">Tema ☀/🌙</button>
+</div>
+<div class="progress"><div id="bar"></div></div>
+<main id="stage">
+
+<!-- 1 PORTADA -->
+<section class="slide cover" data-title="Portada" data-rv='[]'>
+  <h1>🔢 Matrices en Python</h1>
+  <p class="lead" style="max-width:600px;margin:0 auto 10px">En Python las matrices son listas de listas: cada fila es una lista interior. Aprenderás a crearlas, recorrerlas, modificarlas y realizar operaciones comunes.</p>
+  <div class="stack">
+    <div class="c6" style="animation-delay:.1s">1 · ¿Qué es una matriz?</div>
+    <div class="c5" style="animation-delay:.2s">2 · Acceso: elemento, fila, columna</div>
+    <div class="c4" style="animation-delay:.3s">3 · Recorrer con for anidado</div>
+    <div class="c7" style="animation-delay:.4s">4 · Modificar elementos</div>
+    <div class="c3" style="animation-delay:.5s">5 · Crear matrices con comprensión</div>
+    <div class="c2" style="animation-delay:.6s">6 · Operaciones comunes</div>
+    <div class="c1" style="animation-delay:.7s">7 · ¿Qué imprime? + Quiz</div>
+  </div>
+  <p class="muted">Avanza con → o barra espaciadora · retrocede con ← · pulsa I para el índice.</p>
+</section>
+
+<!-- 2 QUÉ ES UNA MATRIZ -->
+<section class="slide" data-title="¿Qué es una matriz?" data-rv='[".lead",".grid.g2 > .card:nth-child(1)",".grid.g2 > .card:nth-child(2)",".grid.g2 > .card:nth-child(3)",".grid.g2 > .card:nth-child(4)","#matEx",".tip"]'>
+  <h2>¿Qué es una matriz?</h2>
+  <p class="lead">Una matriz es una tabla de datos organizada en <b>filas</b> y <b>columnas</b>. En Python se representa como una <b>lista de listas</b>: cada elemento de la lista exterior es una fila.</p>
+  <div class="grid g2">
+    <div class="card"><h3>📐 Estructura</h3>Una matriz de <b>m × n</b> tiene m filas y n columnas. Cada celda se identifica por (fila, columna).</div>
+    <div class="card"><h3>🔢 Acceso</h3>Se accede con dos índices: <code>matriz[fila][columna]</code>. Ambos comienzan en 0.</div>
+    <div class="card"><h3>📋 Lista de listas</h3>En Python no hay un tipo especial. Es simplemente una lista cuyas listas son las filas.</div>
+    <div class="card"><h3>🌐 Usos reales</h3>Tablas de notas, imágenes (píxeles), mapas de juegos, planillas de datos, matrices matemáticas.</div>
+  </div>
+  <div id="matEx" style="margin-top:14px"></div>
+  <div class="tip">Piensa en una matriz como una hoja de cálculo: las filas van de arriba a abajo (índice 0, 1, 2…) y las columnas, de izquierda a derecha (índice 0, 1, 2…).</div>
+</section>
+
+<!-- 3 ACCESO -->
+<section class="slide" data-title="Acceso: elemento, fila, columna" data-rv='[".lead","#acCard",".tip"]'>
+  <h2>Acceso por índices</h2>
+  <p class="lead">Tres formas de leer datos de una matriz. <code>matriz[i][j]</code> selecciona la fila <code>i</code> y dentro de ella la columna <code>j</code>. Elige una opción.</p>
+  <div class="card" id="acCard">
+    <div class="chips" id="acOpts"></div>
+    <div id="acOut"></div>
+  </div>
+  <div class="tip">Recuerda: el primer índice es la <b>fila</b> (renglón) y el segundo es la <b>columna</b>. Es como leer coordenadas (y, x): primero la fila desde arriba, luego la columna desde la izquierda.</div>
+</section>
+
+<!-- 4 RECORRER -->
+<section class="slide" data-title="Recorrer con for anidado" data-rv='[".lead","#reCard",".tip"]'>
+  <h2>Recorrer con <code>for</code> anidado</h2>
+  <p class="lead">Para visitar todos los elementos de una matriz usamos dos bucles <code>for</code> anidados: el externo recorre las filas y el interno recorre las columnas de cada fila.</p>
+  <div class="card" id="reCard">
+    <div class="chips" id="reOpts"></div>
+    <div id="reOut"></div>
+  </div>
+  <div class="tip">El bucle externo controla las <b>filas</b>; el interno controla las <b>columnas</b>. Para una matriz de m×n el total de iteraciones es m × n.</div>
+</section>
+
+<!-- 5 MODIFICAR -->
+<section class="slide" data-title="Modificar elementos" data-rv='[".lead","#modCard",".tip"]'>
+  <h2>Modificar elementos</h2>
+  <p class="lead">Modificar una celda es tan simple como asignarle un nuevo valor con <code>matriz[i][j] = nuevo_valor</code>. Elige una operación de modificación.</p>
+  <div class="card" id="modCard">
+    <div class="chips" id="modOpts"></div>
+    <div id="modOut"></div>
+  </div>
+  <div class="tip warn">Precaución: <code>[[0]*n]*m</code> crea m referencias a la MISMA fila. Usa comprensión de listas para filas independientes: <code>[[0]*n for _ in range(m)]</code>.</div>
+</section>
+
+<!-- 6 COMPRENSIÓN -->
+<section class="slide" data-title="Crear matrices con comprensión" data-rv='[".lead","#crCard",".tip"]'>
+  <h2>Crear matrices con comprensión</h2>
+  <p class="lead">La forma más elegante y segura de crear matrices en Python: una comprensión de listas para las filas, dentro de una comprensión de listas para la lista exterior.</p>
+  <div class="card" id="crCard">
+    <div class="chips" id="crOpts"></div>
+    <div id="crOut"></div>
+  </div>
+  <div class="tip">La comprensión <code>[[expresión for j in range(n)] for i in range(m)]</code> garantiza que cada fila es una lista <b>independiente</b>. Esto evita el error clásico de las referencias compartidas.</div>
+</section>
+
+<!-- 7 OPERACIONES COMUNES -->
+<section class="slide" data-title="Operaciones comunes" data-rv='[".lead","#opCard",".tip"]'>
+  <h2>Operaciones comunes</h2>
+  <p class="lead">Algoritmos típicos sobre matrices: suma de filas o columnas, diagonal principal, trasponer. Elige una operación.</p>
+  <div class="card" id="opCard">
+    <div class="chips" id="opOpts"></div>
+    <div id="opOut"></div>
+  </div>
+  <div class="tip">Estas operaciones son la base de los algoritmos numéricos. Para matrices grandes, la biblioteca <b>NumPy</b> ofrece funciones optimizadas: <code>np.sum(mat, axis=0)</code>, <code>mat.T</code>, etc.</div>
+</section>
+
+<!-- 8 ¿QUÉ IMPRIME? -->
+<section class="slide" data-title="¿Qué imprime?" data-rv='[".lead","#trCard"]'>
+  <h2>¿Qué imprime? — Traza el código</h2>
+  <p class="lead">Lee el código y predice la salida. Recuerda que el primer índice es la fila y el segundo, la columna.</p>
+  <div class="card" id="trCard">
+    <div class="row"><button class="btn" id="trNew">Nuevo código →</button></div>
+    <div id="trSql" style="margin-top:8px"><p class="muted">Pulsa "Nuevo código" para comenzar.</p></div>
+    <div class="chips" id="trOpts"></div>
+    <div class="fb2" id="trFb">Aquí verás la retroalimentación.</div>
+  </div>
+</section>
+
+<!-- 9 TALLER EN CLASE -->
+<section class="slide" data-title="Taller en clase" data-rv='[".lead","#tw1","#tw2","#tw3","#tw4","#tw5",".tip"]'>
+  <h2>Taller en clase 💻</h2>
+  <p class="lead">Escribe y ejecuta estos programas en Python. Verifica la salida en cada caso.</p>
+  <div class="card" id="tw1">
+    <h3>🧪 Ejercicio 1 — Crear y mostrar</h3>
+    <p>Crea una matriz 3×3 de forma manual con los números del 1 al 9. Recórrela con un for anidado e imprime cada elemento con su posición [i][j].</p>
+    <button class="tbtn" data-ans="ans1" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans1"><code>mat = [[1,2,3],[4,5,6],[7,8,9]]<br>for i in range(3):<br>&nbsp;&nbsp;for j in range(3):<br>&nbsp;&nbsp;&nbsp;&nbsp;print(f"[{i}][{j}] =", mat[i][j])</code></div>
+  </div>
+  <div class="card" id="tw2">
+    <h3>🧪 Ejercicio 2 — Tabla de multiplicar</h3>
+    <p>Crea con comprensión de listas una matriz 5×5 donde <code>mat[i][j] = (i+1) * (j+1)</code>. Luego imprímela fila por fila (cada fila en una línea).</p>
+    <button class="tbtn" data-ans="ans2" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans2"><code>mat = [[(i+1)*(j+1) for j in range(5)] for i in range(5)]<br>for fila in mat:<br>&nbsp;&nbsp;print(fila)</code></div>
+  </div>
+  <div class="card" id="tw3">
+    <h3>🧪 Ejercicio 3 — Notas del salón</h3>
+    <p>Crea una matriz de 3 filas y 4 columnas donde cada fila representa las notas de un estudiante en 4 materias. Calcula e imprime el promedio de cada estudiante.</p>
+    <button class="tbtn" data-ans="ans3" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans3"><code>notas = [[4.5,3.8,4.0,4.2],[3.5,4.2,3.9,4.1],[4.8,4.5,5.0,4.7]]<br>for i, est in enumerate(notas):<br>&nbsp;&nbsp;prom = sum(est)/len(est)<br>&nbsp;&nbsp;print(f"Estudiante {i+1}: promedio {prom:.2f}")</code></div>
+  </div>
+  <div class="card" id="tw4">
+    <h3>🧪 Ejercicio 4 — Suma de columnas</h3>
+    <p>Dada una matriz 3×3, calcula la suma de cada columna (no de cada fila). Imprime las tres sumas.</p>
+    <button class="tbtn" data-ans="ans4" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans4"><code>mat = [[1,2,3],[4,5,6],[7,8,9]]<br>for j in range(3):<br>&nbsp;&nbsp;suma = sum(mat[i][j] for i in range(3))<br>&nbsp;&nbsp;print(f"Columna {j}: {suma}")</code></div>
+  </div>
+  <div class="card" id="tw5">
+    <h3>🧪 Ejercicio 5 — Buscar el máximo</h3>
+    <p>En una matriz 4×4 de números aleatorios (créala con comprensión usando valores que tú elijas), encuentra el elemento máximo y su posición [i][j].</p>
+    <button class="tbtn" data-ans="ans5" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans5"><code>mat = [[3,7,1,9],[4,2,8,6],[5,0,3,7],[1,6,4,2]]<br>maximo = mat[0][0]; fi=0; fj=0<br>for i in range(4):<br>&nbsp;&nbsp;for j in range(4):<br>&nbsp;&nbsp;&nbsp;&nbsp;if mat[i][j] &gt; maximo:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;maximo=mat[i][j]; fi=i; fj=j<br>print(f"Máximo: {maximo} en [{fi}][{fj}]")</code></div>
+  </div>
+  <div class="tip">Recuerda que al imprimir una lista Python usa corchetes: <code>print([1,2,3])</code> muestra <code>[1, 2, 3]</code>. Para imprimir sin corchetes usa: <code>print(*lista)</code>. 🐛</div>
+</section>
+
+<!-- 10 QUIZ -->
+<section class="slide" data-title="Quiz" data-rv='[".lead","#quizBox"]'>
+  <h2>Quiz — ¿Qué tanto aprendiste?</h2>
+  <p class="lead">Responde las preguntas; aparecen una a una con retroalimentación inmediata.</p>
+  <div id="quizBox"></div>
+  <div class="card" id="quizRes" style="display:none;margin-top:12px"></div>
+  <button class="btn sec" id="quizReset" style="margin-top:10px">Reiniciar quiz</button>
+</section>
+
+<!-- 11 RESUMEN -->
+<section class="slide" data-title="Resumen" data-rv='[".grid > .card","#sumTbl"]'>
+  <h2>Resumen para llevar 📌</h2>
+  <div class="grid g3">
+    <div class="card"><h3>📐 Estructura</h3><code>mat = [[...], [...], [...]]</code>. Cada lista interior es una fila. Se indexa con <code>mat[fila][col]</code>.</div>
+    <div class="card"><h3>🔁 Recorrer</h3>Dos bucles <code>for</code> anidados: el externo recorre filas (i), el interno recorre columnas (j).</div>
+    <div class="card"><h3>⚡ Crear vacía</h3><code>[[0]*n for _ in range(m)]</code>. Nunca uses <code>[[0]*n]*m</code>: crea referencias compartidas.</div>
+    <div class="card"><h3>✏️ Modificar</h3><code>mat[i][j] = nuevo</code>. Las listas son mutables: se modifican en el lugar.</div>
+    <div class="card"><h3>📏 Tamaño</h3>Filas: <code>len(mat)</code>. Columnas: <code>len(mat[0])</code>.</div>
+    <div class="card"><h3>🌐 NumPy</h3>Para matrices grandes: <code>import numpy as np</code>. Ofrece operaciones vectorizadas mucho más rápidas.</div>
+  </div>
+  <table id="sumTbl" class="rt" style="margin-top:16px">
+    <tr><th>Operación</th><th>Código Python</th></tr>
+    <tr><td>Acceder a un elemento</td><td class="m">mat[i][j]</td></tr>
+    <tr><td>Acceder a una fila completa</td><td class="m">mat[i]</td></tr>
+    <tr><td>Recorrer todos los elementos</td><td class="m">for i in range(len(mat)): for j in range(len(mat[i])):</td></tr>
+    <tr><td>Crear matriz de ceros (m×n)</td><td class="m">[[0]*n for _ in range(m)]</td></tr>
+    <tr><td>Número de filas</td><td class="m">len(mat)</td></tr>
+    <tr><td>Número de columnas</td><td class="m">len(mat[0])</td></tr>
+    <tr><td>Suma de una fila</td><td class="m">sum(mat[i])</td></tr>
+    <tr><td>Elemento máximo</td><td class="m">max(max(fila) for fila in mat)</td></tr>
+  </table>
+</section>
+
+</main>
+<div class="nav">
+  <button class="btn sec" id="prev">← Anterior</button>
+  <div id="counter"></div><div id="dots"></div>
+  <button class="btn" id="next">Siguiente →</button>
+</div>
+<div id="index"><div class="box"><h3 style="margin-top:0">Índice de diapositivas</h3><div id="indexList"></div></div></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+/* --- navegación y revelado progresivo --- */
+var slides=$$('.slide'),cur=0,units=[],step=[];
+function earliest(u){return u.reduce(function(a,b){return (a.compareDocumentPosition(b)&4)?a:b})}
+function buildUnits(){
+  slides.forEach(function(s,i){
+    var cfg=[];try{cfg=JSON.parse(s.getAttribute('data-rv')||'[]')}catch(e){cfg=[]}
+    var seen=[],list=[];
+    cfg.forEach(function(item){
+      var grouped=Array.isArray(item),sels=grouped?item:[item],els=[];
+      sels.forEach(function(sel){$$(sel,s).forEach(function(e){if(seen.indexOf(e)<0){seen.push(e);els.push(e)}})});
+      if(!els.length)return;
+      if(grouped){list.push(els)}else{els.forEach(function(e){list.push([e])})}
+    });
+    list.sort(function(a,b){return (earliest(a).compareDocumentPosition(earliest(b))&4)?-1:1});
+    units[i]=list;step[i]=0;
+    list.forEach(function(u){u.forEach(function(e){e.classList.add('rv')})});
+  });
+}
+function fire(e){try{e.dispatchEvent(new CustomEvent('rvshow'))}catch(x){}}
+function paintDots(){var d=$('#dots');d.innerHTML='';for(var k=0;k<units[cur].length;k++){var i=document.createElement('i');if(k<step[cur])i.className='on';d.appendChild(i)}}
+function updateUI(){
+  var len=units[cur].length;
+  $('#counter').textContent=(cur+1)+' / '+slides.length;
+  $('#bar').style.width=((cur+(len?step[cur]/len:1))/slides.length*100)+'%';
+  $('#title').textContent=slides[cur].dataset.title||'';
+  paintDots();
+  $('#prev').disabled=(cur===0&&step[cur]<=1);
+  $('#next').disabled=(cur===slides.length-1&&step[cur]>=len);
+}
+function apply(i){units[i].forEach(function(u,k){u.forEach(function(e){e.classList.toggle('in',k<step[i])})})}
+function setStep(i,n){
+  var old=step[i],len=units[i].length;
+  step[i]=Math.max(0,Math.min(len,n));apply(i);
+  for(var k=old;k<step[i];k++){units[i][k].forEach(fire)}
+  if(step[i]>old){try{units[i][step[i]-1][0].scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+  updateUI();
+}
+function show(i,mode){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach(function(s,k){s.classList.toggle('active',k===cur)});
+  $('#stage').scrollTop=0;
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+  var len=units[cur].length;
+  if(mode==='all'){step[cur]=len;apply(cur);updateUI()}
+  else{step[cur]=0;apply(cur);setStep(cur,Math.min(1,len))}
+}
+function next(){if(step[cur]<units[cur].length){setStep(cur,step[cur]+1)}else if(cur<slides.length-1){show(cur+1,'fwd')}}
+function prev(){if(step[cur]>1){setStep(cur,step[cur]-1)}else if(cur>0){show(cur-1,'all')}}
+$('#prev').onclick=prev;$('#next').onclick=next;
+document.addEventListener('keydown',function(e){
+  var t=e.target.tagName;
+  if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
+  if($('#index').classList.contains('open')&&e.key!=='Escape'&&e.key!=='i'&&e.key!=='I')return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&t!=='BUTTON')){e.preventDefault();next()}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}
+  else if(e.key==='Home'){show(0,'fwd')}
+  else if(e.key==='End'){show(slides.length-1,'all')}
+  else if(e.key==='a'||e.key==='A'){setStep(cur,units[cur].length)}
+  else if(e.key==='i'||e.key==='I'){$('#index').classList.toggle('open')}
+  else if(e.key==='Escape'){$('#index').classList.remove('open')}
+});
+var tx=null;
+document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',function(e){
+  if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(Math.abs(dx)>70&&!/INPUT|SELECT/.test(e.target.tagName)){if(dx<0){next()}else{prev()}}
+},{passive:true});
+$('#btnTheme').onclick=function(){var d=document.documentElement;d.dataset.theme=(d.dataset.theme==='light'?'dark':'light')};
+$('#btnAll').onclick=function(){document.body.classList.toggle('all');var on=document.body.classList.contains('all');$('#btnAll').textContent=on?'Ver por pasos':'Ver todas';if(!on){show(cur,'all')}};
+$('#btnRev').onclick=function(){setStep(cur,units[cur].length)};
+$('#btnIndex').onclick=function(){$('#index').classList.add('open')};
+$('#index').onclick=function(e){if(e.target.id==='index')$('#index').classList.remove('open')};
+slides.forEach(function(s,i){
+  var b=document.createElement('button');b.textContent=(i+1)+'. '+(s.dataset.title||'');
+  b.onclick=function(){show(i,i>cur?'fwd':'all');$('#index').classList.remove('open')};
+  $('#indexList').appendChild(b);
+});
+$$('[data-ans]').forEach(function(b){var lab=b.textContent;b.onclick=function(){var a=$('#'+b.dataset.ans);a.classList.toggle('show');b.textContent=a.classList.contains('show')?'Ocultar pista':lab}});
+
+/* --- Python syntax highlighter --- */
+var KW='def return if elif else for while in not and or True False None class break continue pass lambda with as try except finally raise del global nonlocal yield assert import from is'.split(' ');
+var BIN='print len range input int str float bool list dict set tuple type enumerate zip map filter sorted max min sum abs round any all isinstance'.split(' ');
+function hl(s){
+  return esc(s).replace(/(#[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b([A-Za-z_][A-Za-z_0-9]*)\b|(\b\d+(?:\.\d+)?\b)/g,
+  function(m,c,st,w,n){
+    if(c)return '<span class="cm">'+c+'</span>';
+    if(st)return '<span class="sv">'+st+'</span>';
+    if(w){if(KW.indexOf(w)>=0)return '<span class="kw">'+w+'</span>';if(BIN.indexOf(w)>=0)return '<span class="fn">'+w+'</span>';return w}
+    if(n)return '<span class="nu">'+n+'</span>';
+    return m;
+  });
+}
+function PY(s){return '<pre class="code">'+hl(s.replace(/^\n/,'').replace(/\s+$/,''))+'</pre>'}
+function OUT(s){return '<div class="out-label">▶ Salida:</div><div class="out">'+esc(s)+'</div>'}
+function NOTE(m){return '<p class="muted" style="margin:6px 0;font-size:.9rem">'+m+'</p>'}
+function setChips(sel,key,val){$$(sel).forEach(function(b){var v=String(b.dataset[key])===String(val);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v?'true':'false')})}
+
+/* --- función para renderizar una matriz como tabla --- */
+function MAT(rows,hiR,hiC,hiRow,hiDiag){
+  var html='<table class="rt mat" style="width:auto;margin:8px 0;border-collapse:collapse">';
+  rows.forEach(function(row,i){
+    html+='<tr>';
+    row.forEach(function(cell,j){
+      var cls='';
+      if(hiR===i&&hiC===j)cls=' hi';
+      else if(hiRow===i)cls=' hir';
+      else if(hiDiag&&i===j)cls=' hid';
+      html+='<td'+cls+'>'+esc(String(cell))+'</td>';
+    });
+    html+='</tr>';
+  });
+  return html+'</table>';
+}
+
+/* --- Sel: selector de chips + panel --- */
+function Sel(id,items){
+  var o=$('#'+id+'Opts'),out=$('#'+id+'Out');if(!o)return;
+  items.forEach(function(it,i){var b=document.createElement('button');b.className='chip';b.setAttribute('data-i',i);b.textContent=it.l;o.appendChild(b)});
+  function draw(i){setChips('#'+id+'Opts .chip','i',i);var it=items[i];out.innerHTML=(it.t?'<p style="margin:6px 0 4px;font-size:.93rem">'+it.t+'</p>':'')+(it.code?PY(it.code):'')+it.h()}
+  o.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.chip'):null;if(b&&o.contains(b))draw(+b.getAttribute('data-i'))});
+  draw(0);
+}
+function Ex(sel,groups,what){
+  var card=$(sel);if(!card)return;
+  card.classList.add('prac');
+  var box=document.createElement('div');box.className='pgl';card.insertBefore(box,card.firstChild);
+  var G=groups.map(function(g){return {g:g,seen:{}}});
+  function els(g){return g.items?$$(g.items,card):[]}
+  function update(){
+    $$('.gd',card).forEach(function(e){e.classList.remove('gd');e.removeAttribute('data-gd')});
+    var tot=0,n=0,first=null;
+    G.forEach(function(s){var g=s.g,L=els(g);tot+=L.length;L.forEach(function(e,i){if(s.seen[i])n++});if(!first)L.forEach(function(e,i){if(!s.seen[i]&&!first)first={el:e,txt:g.text}})});
+    var all=tot>0&&n>=tot;
+    if(first&&!all){first.el.classList.add('gd');first.el.setAttribute('data-gd',first.txt||'Pulsa aquí')}
+    var h='<div class="pgt"><b>Explorado:</b> '+n+' de '+tot+' '+(what||'casos')+'</div><div class="pgbar"><i style="width:'+(tot?Math.round(100*Math.min(n,tot)/tot):0)+'%"></i></div>';
+    if(all)h+='<div class="pgdone">✅ ¡Exploraste todos los casos!</div>';
+    box.innerHTML=h;card.classList.toggle('alldone',all);
+  }
+  card.addEventListener('click',function(ev){G.forEach(function(s){var g=s.g;if(g.items)els(g).forEach(function(e,i){if(e.contains(ev.target))s.seen[i]=1})});setTimeout(update,0)});
+  update();
+}
+function ExSel(id,txt,what){Ex('#'+id+'Card',[{items:'#'+id+'Opts .chip',pre:1,text:txt||'Pulsa aquí para ver este caso'}],what||'casos')}
+function Pg(sel,cfg){
+  var card=$(sel),done={},nd=0,total=cfg.total,pcur=0;
+  card.classList.add('prac');
+  var box=document.createElement('div');box.className='pgl';card.insertBefore(box,card.firstChild);
+  function clear(){$$('.gd',card).forEach(function(e){e.classList.remove('gd');e.removeAttribute('data-gd')})}
+  function draw(){
+    var h='<div class="pgt"><b>Resueltos:</b> '+nd+' de '+total+' '+cfg.what+'</div><div class="pgbar"><i style="width:'+Math.round(100*nd/total)+'%"></i></div>';
+    if(nd<total){h+='<div class="pgs">'+cfg.steps.map(function(s,i){return '<span class="pgst'+(i+1===pcur?' on':(i+1<pcur?' ok':''))+'">'+(i+1)+'. '+s[0]+'</span>'}).join('')+'</div>'}
+    else{h+='<div class="pgdone">✅ ¡Perfecto! Resolviste los '+total+' ejercicios.</div>'}
+    box.innerHTML=h;card.classList.toggle('alldone',nd===total);
+  }
+  function guide(k,txt){if(nd>=total)return;pcur=k;clear();var s=cfg.steps[k-1];if(s){var t=$(s[2]);if(t){t.classList.add('gd');t.setAttribute('data-gd',txt||s[1])}}}
+  function pick(last,n){var c=[],i;for(i=0;i<n;i++)if(!done[i]&&i!==last)c.push(i);if(!c.length)for(i=0;i<n;i++)if(i!==last)c.push(i);return c.length?c[Math.floor(Math.random()*c.length)]:0}
+  function res(ok,idx){if(ok&&!done[idx]){done[idx]=1;nd++;draw()}}
+  draw();guide(1);
+  return {guide:guide,pick:pick,res:res};
+}
+
+/* ===== SLIDE 2: matriz ejemplo ===== */
+(function(){
+  var b=$('#matEx');if(!b)return;
+  var M=[[1,2,3],[4,5,6],[7,8,9]];
+  b.innerHTML='<div class="row" style="gap:30px;align-items:flex-start;flex-wrap:wrap"><div>'+
+    MAT(M,-1,-1,-1,false)+
+    '<p class="muted" style="font-size:.85rem;margin:4px 0">Matriz 3×3 (3 filas, 3 columnas)</p></div><div>'+
+    PY('# Definir una matriz 3x3\nmat = [\n    [1, 2, 3],  # fila 0\n    [4, 5, 6],  # fila 1\n    [7, 8, 9]   # fila 2\n]\nprint(mat)       # lista de listas\nprint(mat[1])    # fila 1 completa')+
+    OUT('[[1, 2, 3], [4, 5, 6], [7, 8, 9]]\n[4, 5, 6]')+'</div></div>';
+})();
+
+/* ===== SLIDE 3: acceso ===== */
+(function(){
+  var M=[[1,2,3],[4,5,6],[7,8,9]];
+  Sel('ac',[
+    {l:'Un elemento',t:'Acceder a una celda específica con mat[fila][columna].',
+     code:'mat = [[1, 2, 3],\n       [4, 5, 6],\n       [7, 8, 9]]\nprint(mat[0][2])  # fila 0, columna 2\nprint(mat[1][1])  # fila 1, columna 1\nprint(mat[2][0])  # fila 2, columna 0',
+     h:function(){return '<div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap">'+MAT(M,0,2,-1,false)+'</div>'+OUT('3\n5\n7')+NOTE('mat[0][2]: fila 0, columna 2 → valor 3. mat[1][1]: centro → valor 5. mat[2][0]: última fila, primera columna → 7.')}},
+    {l:'Una fila',t:'Acceder a una fila completa: es simplemente un elemento de la lista exterior.',
+     code:'mat = [[1, 2, 3],\n       [4, 5, 6],\n       [7, 8, 9]]\nprint(mat[0])  # fila 0 completa\nprint(mat[1])  # fila 1 completa\nprint(mat[-1]) # ultima fila',
+     h:function(){return '<div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap">'+MAT(M,-1,-1,0,false)+'</div>'+OUT('[1, 2, 3]\n[4, 5, 6]\n[7, 8, 9]')+NOTE('mat[i] devuelve la fila i como una lista. mat[-1] es la última fila.')}},
+    {l:'Una columna',t:'Para obtener una columna completa usamos una comprensión de listas.',
+     code:'mat = [[1, 2, 3],\n       [4, 5, 6],\n       [7, 8, 9]]\n# Columna 1 (la del medio)\ncol1 = [mat[i][1] for i in range(3)]\nprint(col1)',
+     h:function(){return '<div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap">'+MAT(M,-1,-1,-1,false)+'</div>'+OUT('[2, 5, 8]')+NOTE('No hay un operador directo para columnas en Python puro. La comprensión recorre cada fila tomando el elemento en la posición deseada.')}},
+    {l:'len() de una matriz',t:'Medir filas y columnas de una matriz.',
+     code:'mat = [[1, 2, 3],\n       [4, 5, 6],\n       [7, 8, 9]]\nprint("Filas:", len(mat))\nprint("Columnas:", len(mat[0]))\nprint("Total elementos:", len(mat) * len(mat[0]))',
+     h:function(){return OUT('Filas: 3\nColumnas: 3\nTotal elementos: 9')+NOTE('len(mat) cuenta la cantidad de filas (listas interiores). len(mat[0]) cuenta la cantidad de columnas en la primera fila.')}}
+  ]);
+  ExSel('ac','Pulsa aquí para ver esta forma de acceso','tipos de acceso');
+})();
+
+/* ===== SLIDE 4: recorrer ===== */
+Sel('re',[
+  {l:'for fila in mat',t:'Recorre fila por fila. Cada "fila" es una lista.',
+   code:'mat = [[1, 2, 3],\n       [4, 5, 6],\n       [7, 8, 9]]\nfor fila in mat:\n    print(fila)',
+   h:function(){return OUT('[1, 2, 3]\n[4, 5, 6]\n[7, 8, 9]')+NOTE('"fila" toma el valor de cada lista interior en cada iteración. No tienes el índice automáticamente.')}},
+  {l:'for anidado con índices',t:'Recorre todos los elementos con sus posiciones [i][j].',
+   code:'mat = [[1, 2, 3],\n       [4, 5, 6],\n       [7, 8, 9]]\nfor i in range(len(mat)):\n    for j in range(len(mat[i])):\n        print(f"[{i}][{j}] = {mat[i][j]}")',
+   h:function(){return OUT('[0][0] = 1\n[0][1] = 2\n[0][2] = 3\n[1][0] = 4\n[1][1] = 5\n[1][2] = 6\n[2][0] = 7\n[2][1] = 8\n[2][2] = 9')+NOTE('El bucle externo (i) recorre filas; el interno (j), columnas. Es el patrón más común para matrices.')}},
+  {l:'for con enumerate',t:'Recorre filas con su índice usando enumerate.',
+   code:'mat = [[1, 2, 3],\n       [4, 5, 6],\n       [7, 8, 9]]\nfor i, fila in enumerate(mat):\n    for j, val in enumerate(fila):\n        print(f"mat[{i}][{j}] = {val}")',
+   h:function(){return OUT('mat[0][0] = 1\nmat[0][1] = 2\n... (y así para todos)')+NOTE('enumerate() es más idiomático en Python que range(len(...)). Devuelve pares (índice, valor).')}},
+  {l:'Suma de todos los elementos',t:'Recorrer para acumular: sumar todos los elementos de la matriz.',
+   code:'mat = [[1, 2, 3],\n       [4, 5, 6],\n       [7, 8, 9]]\ntotal = 0\nfor fila in mat:\n    for elemento in fila:\n        total += elemento\nprint("Total:", total)',
+   h:function(){return OUT('Total: 45')+NOTE('Podría hacerse en una línea con comprensión: sum(mat[i][j] for i in range(len(mat)) for j in range(len(mat[0]))).')}}
+]);
+ExSel('re','Pulsa aquí para ver esta forma de recorrer','formas');
+
+/* ===== SLIDE 5: modificar ===== */
+Sel('mod',[
+  {l:'Modificar un elemento',t:'Reasignar el valor de una celda con mat[i][j] = nuevo_valor.',
+   code:'mat = [[1, 2, 3],\n       [4, 5, 6],\n       [7, 8, 9]]\nmat[1][1] = 99  # cambiar el centro\nprint(mat[1])',
+   h:function(){return OUT('[4, 99, 6]')+NOTE('Solo cambia la celda [1][1]. Las demás permanecen igual.')}},
+  {l:'Modificar toda una fila',t:'Reasignar la fila completa como si fuera un elemento de la lista exterior.',
+   code:'mat = [[1, 2, 3],\n       [4, 5, 6],\n       [7, 8, 9]]\nmat[0] = [10, 20, 30]  # reemplazar fila 0\nprint(mat)',
+   h:function(){return OUT('[[10, 20, 30], [4, 5, 6], [7, 8, 9]]')+NOTE('mat[0] es un elemento de la lista exterior, así que se puede reasignar directamente.')}},
+  {l:'Error: referencia compartida',t:'¿Por qué [[0]*3]*3 es peligroso? Porque todas las filas apuntan al mismo objeto.',
+   code:'# INCORRECTO: filas compartidas\nmal = [[0] * 3] * 3\nmal[0][0] = 99\nprint("Incorrecto:", mal)\n\n# CORRECTO: filas independientes\nbien = [[0] * 3 for _ in range(3)]\nbien[0][0] = 99\nprint("Correcto:", bien)',
+   h:function(){return OUT('Incorrecto: [[99, 0, 0], [99, 0, 0], [99, 0, 0]]\nCorrecto: [[99, 0, 0], [0, 0, 0], [0, 0, 0]]')+NOTE('[[0]*3]*3 crea 3 referencias a la misma lista. Al cambiar una celda, cambia en todas las filas. Usa comprensión para evitarlo.')}},
+  {l:'Llenar con input()',t:'Leer los valores de la matriz desde el teclado.',
+   code:'filas, cols = 2, 3\nmat = [[0]*cols for _ in range(filas)]\nfor i in range(filas):\n    for j in range(cols):\n        mat[i][j] = int(input(f"mat[{i}][{j}]: "))\nprint("Matriz:", mat)',
+   h:function(){return OUT('mat[0][0]: 1\nmat[0][1]: 2\n...\nMatriz: [[1, 2, 3], [4, 5, 6]]')+NOTE('Primero creamos la matriz vacía con ceros, luego la llenamos leyendo del teclado.')}}
+]);
+ExSel('mod','Pulsa aquí para ver esta operación','operaciones');
+
+/* ===== SLIDE 6: crear con comprensión ===== */
+Sel('cr',[
+  {l:'Matriz de ceros',t:'Crear una matriz m×n llena de ceros.',
+   code:'m, n = 3, 4\nceros = [[0] * n for _ in range(m)]\nfor fila in ceros:\n    print(fila)',
+   h:function(){return OUT('[0, 0, 0, 0]\n[0, 0, 0, 0]\n[0, 0, 0, 0]')+NOTE('[[0]*n for _ in range(m)] crea m listas independientes, cada una con n ceros.')}},
+  {l:'Matriz identidad',t:'La matriz identidad tiene 1 en la diagonal y 0 en el resto.',
+   code:'n = 4\nidentidad = [[1 if i == j else 0 for j in range(n)] for i in range(n)]\nfor fila in identidad:\n    print(fila)',
+   h:function(){return OUT('[1, 0, 0, 0]\n[0, 1, 0, 0]\n[0, 0, 1, 0]\n[0, 0, 0, 1]')+NOTE('La condición i==j vale True (→1) cuando estamos en la diagonal principal.')}},
+  {l:'Tabla de multiplicar',t:'Crear una tabla n×n donde mat[i][j] = (i+1)*(j+1).',
+   code:'n = 5\ntabla = [[(i+1)*(j+1) for j in range(n)] for i in range(n)]\nfor fila in tabla:\n    print(fila)',
+   h:function(){return OUT('[1, 2, 3, 4, 5]\n[2, 4, 6, 8, 10]\n[3, 6, 9, 12, 15]\n[4, 8, 12, 16, 20]\n[5, 10, 15, 20, 25]')+NOTE('La comprensión anidada crea cada fila con la tabla de multiplicar correspondiente al número de fila.')}},
+  {l:'Traspuesta',t:'La traspuesta intercambia filas por columnas: mat[i][j] → mat[j][i].',
+   code:'mat = [[1, 2, 3],\n       [4, 5, 6]]\n# mat es 2x3: 2 filas, 3 columnas\ntrasp = [[mat[i][j] for i in range(len(mat))] for j in range(len(mat[0]))]\nfor fila in trasp:\n    print(fila)',
+   h:function(){return OUT('[1, 4]\n[2, 5]\n[3, 6]')+NOTE('La traspuesta de una matriz 2×3 es 3×2. Las columnas se convierten en filas y viceversa.')}}
+]);
+ExSel('cr','Pulsa aquí para ver este tipo de creación','casos');
+
+/* ===== SLIDE 7: operaciones comunes ===== */
+(function(){
+  var M=[[1,2,3],[4,5,6],[7,8,9]];
+  Sel('op',[
+    {l:'Suma de cada fila',t:'Sumar todos los elementos de cada fila.',
+     code:'mat = [[1, 2, 3],\n       [4, 5, 6],\n       [7, 8, 9]]\nfor i, fila in enumerate(mat):\n    print(f"Fila {i}: suma = {sum(fila)}")',
+     h:function(){return MAT(M,-1,-1,0,false)+OUT('Fila 0: suma = 6\nFila 1: suma = 15\nFila 2: suma = 24')+NOTE('sum(fila) suma todos los elementos de esa fila. Es la forma más concisa en Python.')}},
+    {l:'Suma de cada columna',t:'Sumar los elementos de cada columna iterando por columnas.',
+     code:'mat = [[1, 2, 3],\n       [4, 5, 6],\n       [7, 8, 9]]\nn_cols = len(mat[0])\nfor j in range(n_cols):\n    suma = sum(mat[i][j] for i in range(len(mat)))\n    print(f"Columna {j}: suma = {suma}")',
+     h:function(){return MAT(M,-1,-1,-1,false)+OUT('Columna 0: suma = 12\nColumna 1: suma = 15\nColumna 2: suma = 18')+NOTE('Para cada columna j, sumamos mat[0][j] + mat[1][j] + mat[2][j] usando una expresión generadora.')}},
+    {l:'Diagonal principal',t:'Los elementos donde fila == columna forman la diagonal principal.',
+     code:'mat = [[1, 2, 3],\n       [4, 5, 6],\n       [7, 8, 9]]\ndiagonal = [mat[i][i] for i in range(len(mat))]\nprint("Diagonal:", diagonal)\nprint("Suma diagonal:", sum(diagonal))',
+     h:function(){return MAT(M,-1,-1,-1,true)+OUT('Diagonal: [1, 5, 9]\nSuma diagonal: 15')+NOTE('La diagonal de una matriz cuadrada n×n tiene n elementos: mat[0][0], mat[1][1], ..., mat[n-1][n-1].')}},
+    {l:'Elemento máximo y mínimo',t:'Encontrar el mayor y el menor valor de toda la matriz.',
+     code:'mat = [[3, 7, 1],\n       [9, 2, 8],\n       [4, 6, 5]]\nmaximo = max(max(fila) for fila in mat)\nminimo = min(min(fila) for fila in mat)\nprint("Maximo:", maximo)\nprint("Minimo:", minimo)',
+     h:function(){return OUT('Maximo: 9\nMinimo: 1')+NOTE('max(max(fila) for fila in mat): primero encuentra el máximo de cada fila, luego el máximo de esos máximos.')}},
+    {l:'Buscar un elemento',t:'Encontrar la posición [i][j] de un elemento buscado.',
+     code:'mat = [[1, 2, 3],\n       [4, 5, 6],\n       [7, 8, 9]]\nbuscado = 5\nfor i in range(len(mat)):\n    for j in range(len(mat[i])):\n        if mat[i][j] == buscado:\n            print(f"Encontrado en [{i}][{j}]")',
+     h:function(){return MAT(M,1,1,-1,false)+OUT('Encontrado en [1][1]')+NOTE('Se recorre toda la matriz con dos for anidados. En cuanto se encuentra el elemento, se imprime su posición.')}}
+  ]);
+  ExSel('op','Pulsa aquí para ver esta operación','operaciones');
+})();
+
+/* ===== SLIDE 8: ¿qué imprime? ===== */
+(function(){
+  var Q=[
+    {code:'mat = [[1, 2, 3], [4, 5, 6]]\nprint(mat[1][2])',
+     o:['3','6','[4, 5, 6]','Error'],a:1,
+     e:'mat[1] es la segunda fila [4,5,6]. El índice [2] de esa fila es el tercer elemento: 6.'},
+    {code:'mat = [[1, 2], [3, 4], [5, 6]]\nprint(len(mat))',
+     o:['2','3','6','[2, 2, 2]'],a:1,
+     e:'len(mat) cuenta el número de filas (listas interiores): hay 3 filas.'},
+    {code:'mat = [[0]*3 for i in range(2)]\nmat[0][1] = 7\nprint(mat)',
+     o:['[[0, 7, 0], [0, 0, 0]]','[[7, 7, 7], [0, 0, 0]]','[[0, 7, 0], [0, 7, 0]]','Error'],a:0,
+     e:'La comprensión crea filas independientes, así que solo cambia mat[0][1]. La segunda fila queda en [0, 0, 0].'},
+    {code:'mat = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\nsuma = 0\nfor fila in mat:\n    suma += fila[0]\nprint(suma)',
+     o:['12','6','45','Error'],a:0,
+     e:'fila[0] toma el primer elemento de cada fila: 1 + 4 + 7 = 12. Es la suma de la primera columna.'},
+    {code:'mat = [[1, 2], [3, 4]]\nprint(mat[0])',
+     o:['1','[1, 2]','[1, 3]','Error'],a:1,
+     e:'mat[0] devuelve la primera fila completa como una lista: [1, 2].'},
+    {code:'mat = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\ndiag = [mat[i][i] for i in range(3)]\nprint(diag)',
+     o:['[1, 5, 9]','[1, 2, 3]','[9, 5, 1]','Error'],a:0,
+     e:'mat[0][0]=1, mat[1][1]=5, mat[2][2]=9. Son los elementos de la diagonal principal.'}
+  ];
+  var last=-1,idx=-1;
+  var P=Pg('#trCard',{total:Q.length,what:'ejercicios',steps:[['Ver código','Pulsa aquí para comenzar','#trNew'],['Elegir salida','Elige qué imprime el código','#trOpts']]});
+  $('#trNew').onclick=function(){
+    idx=P.pick(last,Q.length);last=idx;
+    var q=Q[idx];
+    $('#trSql').innerHTML=PY(q.code);
+    var o=$('#trOpts');o.innerHTML='';
+    q.o.forEach(function(t,i){var b=document.createElement('button');b.className='chip';b.textContent=t;b.setAttribute('data-k',i);o.appendChild(b)});
+    $('#trFb').className='fb2';$('#trFb').innerHTML='¿Qué imprime en la consola?';P.guide(2);
+  };
+  $('#trOpts').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.chip'):null;if(!b||idx<0)return;
+    var ok=+b.getAttribute('data-k')===Q[idx].a,fb=$('#trFb');
+    fb.className='fb2 '+(ok?'ok':'no');
+    if(ok){fb.innerHTML='✅ ¡Correcto! '+Q[idx].e;P.res(true,idx);P.guide(1,'Pulsa para otro ejercicio')}
+    else{fb.innerHTML='❌ No exactamente. Traza el código paso a paso y vuelve a intentarlo.';P.res(false,idx)}
+  });
+  P.guide(1);
+})();
+
+/* ===== QUIZ ===== */
+(function(){
+  var Q=[
+    {q:'¿Cómo se representa una matriz en Python puro?',
+     o:['Como una clase especial Matrix','Como una lista de listas','Como un diccionario de listas','Como una tupla de tuplas'],a:1,
+     e:'En Python puro, una matriz es una lista cuyas listas interiores son las filas.'},
+    {q:'Si mat = [[1,2,3],[4,5,6]], ¿qué devuelve mat[0][2]?',
+     o:['1','2','3','4'],a:2,
+     e:'mat[0] es la primera fila [1,2,3]. El índice [2] es el tercer elemento: 3.'},
+    {q:'¿Qué devuelve len(mat) si mat tiene 4 filas y 5 columnas?',
+     o:['5','4','20','9'],a:1,
+     e:'len(mat) cuenta la cantidad de filas (listas interiores). Para columnas: len(mat[0]).'},
+    {q:'¿Cuál es la forma CORRECTA de crear una matriz 3×3 de ceros independientes?',
+     o:['[[0]*3]*3','[[0,0,0],[0,0,0],[0,0,0]] o [[0]*3 for _ in range(3)]','zeros(3,3)','[0]*9'],a:1,
+     e:'[[0]*3]*3 crea filas compartidas (peligroso). La comprensión [[0]*3 for _ in range(3)] crea filas independientes.'},
+    {q:'Para recorrer todos los elementos de una matriz, se usan:',
+     o:['Un solo bucle for','Dos bucles for anidados','Un bucle while','Una comprensión de listas solamente'],a:1,
+     e:'El bucle externo recorre filas (i) y el interno recorre columnas (j). Total de iteraciones: filas × columnas.'},
+    {q:'¿Cómo se obtiene la suma de la fila 2 de una matriz mat?',
+     o:['mat.sum(2)','sum(mat, 2)','sum(mat[2])','mat[2].total()'],a:2,
+     e:'sum(mat[2]) suma todos los elementos de la lista que representa la fila 2.'},
+    {q:'¿Qué hace [mat[i][i] for i in range(n)] en una matriz cuadrada n×n?',
+     o:['Suma todas las filas','Extrae la diagonal principal','Traspone la matriz','Extrae la primera columna'],a:1,
+     e:'i==j identifica los elementos de la diagonal principal: mat[0][0], mat[1][1], ..., mat[n-1][n-1].'},
+    {q:'Si mat es 3×4, ¿cuántas iteraciones realizan dos for anidados (i en filas, j en columnas)?',
+     o:['7','12','34','16'],a:1,
+     e:'3 filas × 4 columnas = 12 iteraciones en total.'},
+    {q:'¿Cómo se obtiene la traspuesta de una matriz usando comprensión de listas?',
+     o:['mat.transpose()','[[mat[j][i] for j in range(len(mat))] for i in range(len(mat[0]))]','mat[::-1]','transpose(mat)'],a:1,
+     e:'La traspuesta intercambia los índices: mat[i][j] se convierte en mat[j][i]. El resultado tiene las filas y columnas intercambiadas.'},
+    {q:'¿Cuál es la diferencia entre mat[1] y mat[1][0]?',
+     o:['Son lo mismo','mat[1] devuelve la fila 1 completa; mat[1][0] devuelve el primer elemento de esa fila','mat[1] da la columna 1; mat[1][0] da la fila 1','Ambos dan error'],a:1,
+     e:'mat[1] es la fila 1 (una lista). mat[1][0] es el primer elemento de esa fila (un valor).'}
+  ];
+  var score=0,done=0;
+  function build(){
+    var box=$('#quizBox');box.innerHTML='';score=0;done=0;
+    $('#quizRes').style.display='none';
+    Q.forEach(function(q,qi){
+      var d=document.createElement('div');d.className='card q';
+      d.innerHTML='<b>'+(qi+1)+'. '+esc(q.q)+'</b><div class="opts"></div><div class="fb"></div>';
+      var o=$('.opts',d),answered=false;
+      q.o.forEach(function(t,oi){
+        var b=document.createElement('button');b.className='opt';b.textContent=t;
+        b.onclick=function(){
+          if(answered)return;answered=true;done++;
+          var nx=box.children[done];if(nx){nx.style.display='';try{nx.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+          var ok=oi===q.a;if(ok)score++;
+          b.classList.add(ok?'ok':'no');if(!ok)o.children[q.a].classList.add('ok');
+          $('.fb',d).innerHTML=(ok?'✅ ¡Correcto! ':'❌ No. ')+q.e;
+          if(done===Q.length){var r=$('#quizRes');r.style.display='block';r.innerHTML='<h3 style="margin:0">Resultado: '+score+' / '+Q.length+(score>=9?' 🎉':'')+'</h3><p>'+(score>=8?'¡Excelente dominio de matrices!':'Repasa las diapositivas y vuelve a intentarlo.')+'</p>'}
+        };
+        o.appendChild(b);
+      });
+      box.appendChild(d);if(qi>0)d.style.display='none';
+    });
+  }
+  $('#quizReset').onclick=build;build();
+})();
+
+/* --- inicio --- */
+var start=parseInt((location.hash||'').replace('#',''),10);
+buildUnits();
+show(isNaN(start)?0:start-1,isNaN(start)?'fwd':'all');
+if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches){document.documentElement.dataset.theme='light'}
+})();
+</script>
+</body>
+</html>

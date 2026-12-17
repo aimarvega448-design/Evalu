@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python: Caza de minas</title>
+<style>
+:root{
+  --bg:#0f1226;--panel:#181c3a;--panel2:#20254a;--text:#eef0ff;--muted:#a9aed6;--border:#2d3366;
+  --accent:#7c6cff;--accent2:#22d3ee;--good:#34d399;--bad:#f87171;--ink:#10122a;
+  --l7:#a78bfa;--l6:#38bdf8;--l5:#fb923c;--l4:#4ade80;--l3:#f472b6;--l2:#facc15;--l1:#2dd4bf;
+}
+[data-theme="light"]{
+  --bg:#f4f5ff;--panel:#ffffff;--panel2:#ebedff;--text:#1c2040;--muted:#555b8a;--border:#d3d8f4;
+  --accent:#5b49e6;--accent2:#0891b2;--good:#047857;--bad:#dc2626;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.topbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.2px}
+.brand span{color:var(--accent2)}
+#title{color:var(--muted);font-size:.9rem;flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:.85rem}
+.tbtn:hover{border-color:var(--accent)}
+.progress{height:4px;background:var(--panel2)}
+#bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+#stage{flex:1;overflow:auto;padding:22px 18px 30px}
+.slide{display:none;max-width:1100px;margin:0 auto}
+.slide.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.all .slide{display:block;margin-bottom:46px;padding-bottom:30px;border-bottom:1px dashed var(--border)}
+h1{font-size:2.3rem;margin:.2em 0}
+h2{font-size:1.7rem;margin:0 0 .3em}
+h3{margin:.2em 0 .4em}
+.lead{color:var(--muted);font-size:1.05rem;max-width:800px;margin-bottom:12px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+.card h3{margin-top:0}
+.tip{border-left:4px solid var(--accent2);background:var(--panel2);padding:10px 14px;border-radius:8px;margin:14px 0}
+.tip.warn{border-color:var(--l5)}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:600}
+.btn:hover{filter:brightness(1.1)}
+.btn.sec{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.btn:disabled{opacity:.4;cursor:default}
+.chip{background:var(--panel2);border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:.85rem}
+.chip:hover{border-color:var(--accent)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.c7{background:var(--l7)}.c6{background:var(--l6)}.c5{background:var(--l5)}.c4{background:var(--l4)}.c3{background:var(--l3)}.c2{background:var(--l2)}.c1{background:var(--l1)}
+.c7,.c6,.c5,.c4,.c3,.c2,.c1{color:var(--ink)}
+.cover{text-align:center;padding:40px 10px}
+.cover h1{font-size:2.8rem}
+.cover .stack{display:inline-flex;flex-direction:column;gap:6px;margin:24px 0;width:min(420px,90%)}
+.cover .stack div{padding:8px;border-radius:10px;font-weight:700;animation:pop .6s both}
+@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+.rt{font-size:.9rem}
+.rt td,.rt th{padding:6px 9px}
+.rt td.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.gd{position:relative}
+.gd::after{content:attr(data-gd);position:absolute;left:4px;bottom:calc(100% + 11px);background:var(--accent);color:#fff;font-size:.8rem;font-weight:700;line-height:1.3;padding:5px 11px;border-radius:8px;white-space:nowrap;z-index:6;pointer-events:none;animation:gdb 1.3s ease-in-out infinite;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.gd::before{content:"";position:absolute;left:22px;bottom:calc(100% + 5px);border:6px solid transparent;border-top-color:var(--accent);border-bottom:0;z-index:6;pointer-events:none;animation:gdb 1.3s ease-in-out infinite}
+.gd:not(.btn){outline:2px dashed var(--accent2);outline-offset:4px;border-radius:10px}
+.btn.gd{outline:2px solid var(--accent2);outline-offset:3px}
+@keyframes gdb{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.prac>.row,.prac>.chips{margin-top:26px}
+.pgl{margin-bottom:18px}
+.pgt{font-size:.88rem}
+.pgbar{height:7px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);margin:5px 0 8px;overflow:hidden}
+.pgbar i{display:block;height:100%;background:var(--accent2);transition:width .3s}
+.pgs{display:flex;flex-wrap:wrap;gap:6px;font-size:.76rem}
+.pgst{padding:2px 9px;border-radius:99px;border:1px solid var(--border);color:var(--muted)}
+.pgst.ok{border-color:var(--good);color:var(--good)}
+.pgst.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.card.alldone{border-color:var(--good);box-shadow:0 0 0 2px rgba(52,211,153,.35)}
+.card.alldone .pgbar i{background:var(--good)}
+.pgdone{margin-top:4px;padding:9px 12px;border-radius:8px;background:rgba(52,211,153,.18);border-left:4px solid var(--good);font-weight:700}
+.q{margin-bottom:14px}
+.q .opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.opt{text-align:left;background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:8px 12px}
+.opt:hover{border-color:var(--accent)}
+.opt.ok{background:rgba(52,211,153,.25);border-color:var(--good)}
+.opt.no{background:rgba(248,113,113,.25);border-color:var(--bad)}
+.fb{margin-top:6px;font-size:.9rem}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:8px;background:var(--panel);border-top:1px solid var(--border)}
+#counter{min-width:70px;text-align:center;color:var(--muted);white-space:nowrap}
+.nav .btn{white-space:nowrap}
+#dots{display:flex;gap:6px;align-items:center;min-width:30px;flex-wrap:wrap;justify-content:center;max-width:220px}
+#dots i{width:9px;height:9px;border-radius:50%;background:var(--border);display:block;transition:.25s}
+#dots i.on{background:var(--accent2);transform:scale(1.15)}
+#index{position:fixed;inset:0;background:rgba(5,6,20,.8);display:none;align-items:center;justify-content:center;z-index:10;padding:20px}
+#index.open{display:flex}
+#index .box{background:var(--panel);border:1px solid var(--border);border-radius:14px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:16px}
+#index button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--border);padding:8px 4px}
+#index button:hover{color:var(--accent2)}
+.rv{transition:opacity .5s ease,transform .5s ease}
+body:not(.all) .slide .rv:not(.in){opacity:0;transform:translateY(16px);visibility:hidden;pointer-events:none}
+.fb2{margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--panel2);border-left:4px solid var(--accent2);min-height:44px}
+.fb2.ok{border-color:var(--good)}.fb2.no{border-color:var(--bad)}
+.tname{font-weight:800;margin:10px 0 4px}
+.code{font:600 .88rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:6px 0;overflow-x:auto;white-space:pre;color:var(--text)}
+.code.tall{max-height:58vh;overflow:auto}
+.pseudo{font:600 .86rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel2);border:1px solid var(--border);border-left:4px solid var(--l7);border-radius:10px;padding:10px 14px;margin:6px 0;overflow-x:auto;white-space:pre;color:var(--text)}
+.hints{background:rgba(250,204,21,.10);border:1px solid var(--l2);border-radius:10px;padding:8px 14px;margin:8px 0}
+.hints ul{margin:.3em 0 .2em;padding-left:1.2em}
+.hints li{margin:4px 0;font-size:.93rem}
+.hints code{background:var(--panel2);border-radius:5px;padding:1px 5px;font-size:.85rem}
+.think{background:rgba(74,222,128,.09);border:1px solid var(--l4);border-radius:10px;padding:8px 14px;margin:8px 0}
+.think ol{margin:.3em 0 .2em;padding-left:1.3em}
+.think li{margin:6px 0;font-size:.93rem}
+.think code{background:var(--panel2);border-radius:5px;padding:1px 5px;font-size:.85rem}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:8px 0;align-items:baseline}
+.kv b{white-space:nowrap}
+.step{display:flex;gap:10px;align-items:baseline;margin:5px 0}
+.step .n{flex:0 0 auto;background:var(--accent);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800}
+.kw{color:var(--l6);font-weight:800}
+.fn{color:var(--l5);font-weight:800}
+.sv{color:var(--good)}
+.nu{color:var(--l2)}
+.cm{color:var(--muted);font-style:italic}
+.out{font:600 .88rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0a0d1f;border:1px solid var(--border);border-radius:0 0 10px 10px;padding:8px 14px;margin:0;white-space:pre;color:#e2e8f0;border-top:none;overflow-x:auto}
+[data-theme="light"] .out{background:#1e293b;color:#e2e8f0}
+.out-label{font-size:.75rem;color:var(--muted);margin:6px 0 0}
+.card ul{margin:.3em 0 0;padding-left:1.15em}
+.card li{margin:4px 0}
+.ans{display:none;margin-top:8px;border-left:4px solid var(--good);background:var(--panel2);padding:8px 12px;border-radius:8px;font-size:.92rem}
+.ans.show{display:block}
+.ans .code{margin:2px 0}
+.bd{width:auto;display:inline-table;margin:4px 14px 4px 0}
+.bd td{width:44px;height:44px;text-align:center;vertical-align:middle;font:800 1.2rem ui-monospace,Menlo,Consolas,monospace;padding:0}
+.bd td.sf{color:var(--good)}
+.bd td.mi{color:var(--bad);background:rgba(248,113,113,.18)}
+@media print{.topbar,.progress,.nav,#index{display:none!important}body{display:block;height:auto}#stage{overflow:visible}.slide{display:block!important;page-break-after:always;animation:none}.rv{opacity:1!important;transform:none!important;visibility:visible!important}.ans{display:block!important}}
+@media(max-width:520px){.nav{gap:6px;padding:8px 6px}.nav .btn{padding:8px 10px;font-size:.9rem}#counter{min-width:48px}#dots{max-width:90px}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Programación Básica <span>· Caza de minas</span></div>
+  <div id="title"></div>
+  <button class="tbtn" id="btnIndex" title="I">Índice</button>
+  <button class="tbtn" id="btnRev">Revelar todo</button>
+  <button class="tbtn" id="btnAll">Ver todas</button>
+  <button class="tbtn" id="btnTheme">Tema ☀/🌙</button>
+</div>
+<div class="progress"><div id="bar"></div></div>
+<main id="stage">
+
+<!-- 1 PORTADA -->
+<section class="slide cover" data-title="Portada" data-rv='[]'>
+  <h1>💣 Caza de minas</h1>
+  <p class="lead" style="max-width:640px;margin:0 auto 10px">Un juego de dos jugadores para aprender a resolver un reto grande paso a paso: pensar los datos, dividir en funciones, escribir el pseudocódigo y traducirlo a Python.</p>
+  <div class="stack">
+    <div class="c6" style="animation-delay:.1s">1 · El reto y sus reglas</div>
+    <div class="c5" style="animation-delay:.2s">2 · Los datos: listas y diccionarios</div>
+    <div class="c4" style="animation-delay:.3s">3 · Dividir en funciones</div>
+    <div class="c7" style="animation-delay:.4s">4 · Pseudocódigo, pistas y código</div>
+    <div class="c3" style="animation-delay:.5s">5 · El bucle principal y los turnos</div>
+    <div class="c2" style="animation-delay:.6s">6 · Errores típicos y práctica</div>
+    <div class="c1" style="animation-delay:.7s">7 · Código completo y taller</div>
+  </div>
+  <p class="muted">Avanza con → o barra espaciadora · retrocede con ← · pulsa I para el índice.</p>
+</section>
+
+<!-- 2 EL RETO -->
+<section class="slide" data-title="El reto y sus reglas" data-rv='[".lead",".grid.g3 > .card:nth-child(1)",".grid.g3 > .card:nth-child(2)",".grid.g3 > .card:nth-child(3)","#runEx",".tip"]'>
+  <h2>El reto: Caza de minas 3x3</h2>
+  <p class="lead">Dos jugadores se turnan para destapar casillas de un tablero de 9. Entre ellas hay <b>2 minas escondidas</b> al azar. Quien destape una mina pierde.</p>
+  <div class="grid g3">
+    <div class="card"><h3>🎲 Preparación</h3>El tablero empieza con 9 casillas cubiertas (<code>?</code>). El programa esconde 2 minas en posiciones al azar.</div>
+    <div class="card"><h3>🔁 Turnos</h3>Cada jugador elige una casilla del 1 al 9. Una casilla segura se muestra con <code>.</code> y suma 1 punto.</div>
+    <div class="card"><h3>🏁 Fin del juego</h3>Si alguien pisa una mina (<code>*</code>), gana el otro. Si se destapan las 7 casillas seguras, es empate.</div>
+  </div>
+  <div id="runEx" style="margin-top:14px"></div>
+  <div class="tip">Observa la salida de esta partida: también muestra qué pasa cuando el jugador escribe algo inválido (una casilla repetida o una letra). El programa no se rompe, vuelve a preguntar.</div>
+</section>
+
+<!-- 3 LOS DATOS -->
+<section class="slide" data-title="Los datos" data-rv='[".lead","#dtCard",".tip"]'>
+  <h2>Paso 1: pensar los datos</h2>
+  <p class="lead">Antes de escribir funciones, decide dónde vive la información del juego. Elige cada dato para ver cómo se representa.</p>
+  <div class="card" id="dtCard">
+    <div class="chips" id="dtOpts"></div>
+    <div id="dtOut"></div>
+  </div>
+  <div class="tip">Regla útil: una <b>lista</b> sirve para una colección ordenada de elementos del mismo tipo (casillas, minas). Un <b>diccionario</b> sirve para agrupar datos distintos de una misma cosa (un jugador).</div>
+</section>
+
+<!-- 4 DIVIDIR EN FUNCIONES -->
+<section class="slide" data-title="Dividir en funciones" data-rv='[".lead","#paperCard","#mpLead","#mpCard","#mapTbl",".tip"]'>
+  <h2>Paso 2: dividir en funciones</h2>
+  <p class="lead">¿Cómo se sabe qué funciones crear? Un truco muy útil: <b>juega una partida en papel</b> y anota, en orden, cada cosa que haces. Cada acción que se repite o que tiene un trabajo propio es una candidata a función.</p>
+  <div class="card" id="paperCard">
+    <h3>📝 La partida en papel, paso a paso</h3>
+    <div class="step"><span class="n">1</span><span>Dibujo el tablero con 9 cuadritos tapados. <b>→ preparar el tablero</b></span></div>
+    <div class="step"><span class="n">2</span><span>Un amigo esconde las minas sin que yo vea. <b>→ colocar las minas</b></span></div>
+    <div class="step"><span class="n">3</span><span>Enseño cómo va el tablero. <b>→ mostrarlo</b></span></div>
+    <div class="step"><span class="n">4</span><span>Le pregunto al jugador qué casilla quiere. <b>→ pedir la jugada</b></span></div>
+    <div class="step"><span class="n">5</span><span>Reviso que la casilla exista y no esté destapada. <b>→ validar la jugada</b></span></div>
+    <div class="step"><span class="n">6</span><span>Destapo la casilla y anoto el movimiento. <b>→ destapar</b></span></div>
+    <div class="step"><span class="n">7</span><span>Miro si había mina debajo. <b>→ ¿hay mina?</b></span></div>
+    <div class="step"><span class="n">8</span><span>Miro si todavía queda alguna casilla segura. <b>→ ¿quedan seguras?</b></span></div>
+    <div class="step"><span class="n">9</span><span>Le paso el turno al otro jugador. <b>→ cambiar turno</b></span></div>
+    <div class="step"><span class="n">10</span><span>Y alguien tiene que repetir todo esto hasta que termine. <b>→ el juego completo</b></span></div>
+  </div>
+  <p class="lead" id="mpLead" style="margin-top:14px">Cada uno de esos pasos se convierte en una función. Elige una para ver <b>qué problema resuelve, qué necesita recibir, qué entrega y quién la llama</b>.</p>
+  <div class="card" id="mpCard">
+    <div class="chips" id="mpOpts"></div>
+    <div id="mpOut"></div>
+  </div>
+  <table id="mapTbl" class="rt" style="margin-top:14px">
+    <tr><th>Función</th><th>Recibe</th><th>Devuelve</th><th>Su trabajo</th></tr>
+    <tr><td class="m">crear_tablero()</td><td>nada</td><td>lista de 9 "?"</td><td>Prepara el tablero visible.</td></tr>
+    <tr><td class="m">colocar_minas(cantidad)</td><td>cuántas minas</td><td>lista de posiciones</td><td>Esconde las minas al azar.</td></tr>
+    <tr><td class="m">mostrar_tablero(tablero)</td><td>el tablero</td><td>nada</td><td>Lo imprime en formato 3x3.</td></tr>
+    <tr><td class="m">pedir_jugada(jugador, tablero)</td><td>jugador y tablero</td><td>posición válida</td><td>Pregunta hasta recibir algo correcto.</td></tr>
+    <tr><td class="m">validar_jugada(pos, tablero)</td><td>posición y tablero</td><td>True o False</td><td>Revisa rango y casilla cubierta.</td></tr>
+    <tr><td class="m">destapar(tablero, minas, pos, jugador)</td><td>todo lo anterior</td><td>nada</td><td>Descubre la casilla y actualiza al jugador.</td></tr>
+    <tr><td class="m">hay_mina(pos, minas)</td><td>posición y minas</td><td>True o False</td><td>Dice si la casilla tiene mina.</td></tr>
+    <tr><td class="m">quedan_seguras(tablero, minas)</td><td>tablero y minas</td><td>True o False</td><td>Indica si el juego puede continuar.</td></tr>
+    <tr><td class="m">cambiar_turno(turno, j1, j2)</td><td>turno y jugadores</td><td>el otro jugador</td><td>Alterna quién juega.</td></tr>
+    <tr><td class="m">jugar_caza_minas()</td><td>nada</td><td>nada</td><td>Une todo en el bucle principal.</td></tr>
+  </table>
+  <div class="tip">Dos preguntas guían todo: <b>¿qué información necesita esta función para hacer su trabajo?</b> (lo que recibe) y <b>¿qué le tiene que entregar a quien la llamó?</b> (lo que devuelve con <code>return</code>). Si no tiene nada que entregar, solo hace algo, como imprimir o modificar.</div>
+</section>
+
+<!-- 5 TRADUCTOR -->
+<section class="slide" data-title="Del pseudocódigo a Python" data-rv='[".lead","#ptSteps","#ptCard","#trdTbl",".tip"]'>
+  <h2>Paso 3: del pseudocódigo a Python</h2>
+  <p class="lead">El pseudocódigo es la idea escrita en palabras, sin preocuparte por la sintaxis. Para pasarlo a Python haces tres cosas con cada frase:</p>
+  <div class="card" id="ptSteps">
+    <div class="step"><span class="n">1</span><span><b>Lee la frase</b> y dila con tus propias palabras. ¿Qué te está pidiendo que hagas?</span></div>
+    <div class="step"><span class="n">2</span><span><b>Clasifícala</b>: ¿es una decisión, una repetición, un dato que se guarda, algo que se muestra, algo que se devuelve?</span></div>
+    <div class="step"><span class="n">3</span><span><b>Busca su forma en Python</b> y escríbela, cuidando los dos puntos y la sangría (los 4 espacios).</span></div>
+  </div>
+  <div class="card" id="ptCard" style="margin-top:14px">
+    <div class="chips" id="ptOpts"></div>
+    <div id="ptOut"></div>
+  </div>
+  <table id="trdTbl" class="rt" style="margin-top:14px">
+    <tr><th colspan="2">Referencia rápida</th></tr>
+    <tr><td>SI ... ENTONCES ... SINO</td><td class="m">if condicion: ... else: ...</td></tr>
+    <tr><td>MIENTRAS VERDADERO HACER</td><td class="m">while True:</td></tr>
+    <tr><td>PARA CADA x EN lista</td><td class="m">for x in lista:</td></tr>
+    <tr><td>SALIR DEL BUCLE</td><td class="m">break</td></tr>
+    <tr><td>retornar un valor</td><td class="m">return valor</td></tr>
+    <tr><td>O, Y, NO</td><td class="m">or, and, not</td></tr>
+    <tr><td>es igual, es diferente</td><td class="m">==, !=</td></tr>
+    <tr><td>está en la lista, no está en la lista</td><td class="m">x in lista, x not in lista</td></tr>
+    <tr><td>agregar un elemento a una lista</td><td class="m">lista.append(x)</td></tr>
+    <tr><td>contar cuántas veces aparece</td><td class="m">lista.count(x)</td></tr>
+    <tr><td>cuántos elementos tiene</td><td class="m">len(lista)</td></tr>
+    <tr><td>asignar un valor a una posición</td><td class="m">lista[i] = valor</td></tr>
+    <tr><td>leer o sumar en un diccionario</td><td class="m">dic["clave"], dic["clave"] += 1</td></tr>
+    <tr><td>pedir un número al usuario</td><td class="m">int(input("mensaje"))</td></tr>
+    <tr><td>mostrar en pantalla</td><td class="m">print(...)</td></tr>
+  </table>
+  <div class="tip">En las siguientes diapositivas, cada función trae primero un <b>análisis</b> (por qué el pseudocódigo es así), luego el pseudocódigo, unas pistas de Python y al final el código. Intenta escribir tu versión antes de pulsar "Ver código".</div>
+</section>
+
+<!-- 6 FUNCIONES I -->
+<section class="slide" data-title="Funciones: preparar y revisar" data-rv='[".lead","#f1Card",".tip"]'>
+  <h2>Funciones para preparar y revisar</h2>
+  <p class="lead">Elige una función. Lee el pseudocódigo, usa las pistas para armar tu código y luego compara con la solución.</p>
+  <div class="card" id="f1Card">
+    <div class="chips" id="f1Opts"></div>
+    <div id="f1Out"></div>
+  </div>
+  <div class="tip">Cada función se puede probar sola. Antes de seguir, llámala con datos de ejemplo y verifica que devuelve lo esperado.</div>
+</section>
+
+<!-- 7 FUNCIONES II -->
+<section class="slide" data-title="Funciones: jugar" data-rv='[".lead","#f2Card",".tip"]'>
+  <h2>Funciones para jugar</h2>
+  <p class="lead">Estas funciones mueven el juego: piden la jugada, destapan la casilla, revisan si sigue el juego y alternan el turno.</p>
+  <div class="card" id="f2Card">
+    <div class="chips" id="f2Opts"></div>
+    <div id="f2Out"></div>
+  </div>
+  <div class="tip warn">Fíjate en <code>destapar</code>: no usa <code>return</code>, pero cambia el tablero y el diccionario del jugador. Las listas y diccionarios se pasan por referencia, así que los cambios se ven afuera.</div>
+</section>
+
+<!-- 8 BUCLE PRINCIPAL -->
+<section class="slide" data-title="El bucle principal" data-rv='[".lead","#mlCard",".tip"]'>
+  <h2>Paso 4: el bucle principal</h2>
+  <p class="lead">Aquí se unen todas las piezas. El bucle repite: pedir jugada, destapar, mostrar, revisar si terminó y cambiar de turno.</p>
+  <div class="card" id="mlCard"></div>
+  <div class="tip">Tres salidas posibles del bucle: alguien pisa una mina, se acaban las casillas seguras, o el juego sigue y pasa el turno. El orden de las revisiones importa.</div>
+</section>
+
+<!-- 9 TRAZA -->
+<section class="slide" data-title="Una partida turno a turno" data-rv='[".lead","#tzCard",".tip"]'>
+  <h2>Una partida, turno a turno</h2>
+  <p class="lead">Las minas están escondidas en las posiciones 2 y 6 (casillas 3 y 7 para el jugador). Avanza por los turnos y observa cómo cambian el tablero y los diccionarios.</p>
+  <div class="card" id="tzCard">
+    <div class="chips" id="tzOpts"></div>
+    <div id="tzOut"></div>
+  </div>
+  <div class="tip">Hacer una traza como esta (anotar el valor de cada variable en cada paso) es la mejor forma de entender por qué un programa hace lo que hace, y de encontrar errores.</div>
+</section>
+
+<!-- 10 ERRORES -->
+<section class="slide" data-title="Errores típicos" data-rv='[".lead","#erCard",".tip"]'>
+  <h2>Errores típicos y cómo leerlos</h2>
+  <p class="lead">Estos fallos aparecen una y otra vez cuando se escribe un juego por primera vez. Elige uno para ver qué pasa y cómo se arregla.</p>
+  <div class="card" id="erCard">
+    <div class="chips" id="erOpts"></div>
+    <div id="erOut"></div>
+  </div>
+  <div class="tip">Lee el mensaje de error de abajo hacia arriba: la última línea dice qué pasó y la línea anterior dice dónde.</div>
+</section>
+
+<!-- 11 QUE IMPRIME -->
+<section class="slide" data-title="¿Qué imprime?" data-rv='[".lead","#qqCard"]'>
+  <h2>¿Qué imprime? Traza el código</h2>
+  <p class="lead">Lee con calma, sigue el valor de cada variable y elige la salida correcta.</p>
+  <div class="card" id="qqCard">
+    <div class="row"><button class="btn" id="qqNew">Nuevo código →</button></div>
+    <div id="qqCode" style="margin-top:8px"><p class="muted">Pulsa "Nuevo código" para comenzar.</p></div>
+    <div class="chips" id="qqOpts"></div>
+    <div class="fb2" id="qqFb">Aquí verás la retroalimentación.</div>
+  </div>
+</section>
+
+<!-- 12 CODIGO COMPLETO -->
+<section class="slide" data-title="Código completo" data-rv='[".lead","#cdCard",".tip"]'>
+  <h2>El código completo</h2>
+  <p class="lead">Este es el programa terminado. Cópialo, pégalo en tu editor de Python (IDLE, Thonny, VS Code o Google Colab) y juega una partida en clase.</p>
+  <div class="card" id="cdCard">
+    <div class="row"><button class="btn" id="copyBtn">📋 Copiar código</button><span class="muted">Guárdalo como <code>caza_minas.py</code> y ejecútalo.</span></div>
+    <div id="cdCode"></div>
+  </div>
+  <div class="tip">Antes de copiarlo, intenta explicar con tus palabras qué hace cada función. Si puedes, ya entendiste el programa.</div>
+</section>
+
+<!-- 13 TALLER -->
+<section class="slide" data-title="Taller en clase" data-rv='[".lead","#tw1","#tw2","#tw3","#tw4",".tip"]'>
+  <h2>Taller en clase 💻</h2>
+  <p class="lead">Parte del código completo y modifícalo. Cada ejercicio cambia o agrega una pieza. Ejecuta después de cada cambio.</p>
+  <div class="card" id="tw1">
+    <h3>🧪 Ejercicio 1: más minas</h3>
+    <p>Cambia el juego para que tenga <b>3 minas</b>. Actualiza también el mensaje de bienvenida. ¿Cuántas casillas seguras quedan ahora? ¿El empate sigue funcionando?</p>
+    <button class="tbtn" data-ans="ans1" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans1"></div>
+  </div>
+  <div class="card" id="tw2">
+    <h3>🧪 Ejercicio 2: resumen de jugador</h3>
+    <p>Crea una función <code>mostrar_resumen(jugador)</code> que imprima el nombre, los puntos y cuántas jugadas hizo. Úsala al final de la partida para ambos jugadores.</p>
+    <button class="tbtn" data-ans="ans2" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans2"></div>
+  </div>
+  <div class="card" id="tw3">
+    <h3>🧪 Ejercicio 3: una pista por fila</h3>
+    <p>Crea <code>minas_en_fila(pos, minas)</code> que devuelva cuántas minas hay en la misma fila de la casilla destapada. Imprime esa pista después de cada jugada segura. La fila de una posición se calcula con <code>pos // 3</code>.</p>
+    <button class="tbtn" data-ans="ans3" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans3"></div>
+  </div>
+  <div class="card" id="tw4">
+    <h3>🧪 Ejercicio 4: jugar otra vez</h3>
+    <p>Al terminar una partida pregunta <code>¿Jugar otra vez? (s/n)</code>. Si escriben <code>s</code>, empieza una partida nueva con tablero y minas nuevos.</p>
+    <button class="tbtn" data-ans="ans4" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans4"></div>
+  </div>
+  <div class="tip">Cuando algo falle, no borres todo. Vuelve al último cambio que hiciste, imprime los valores con <code>print</code> y compara con lo que esperabas.</div>
+</section>
+
+<!-- 14 QUIZ -->
+<section class="slide" data-title="Quiz" data-rv='[".lead","#quizBox"]'>
+  <h2>Quiz: ¿qué tanto aprendiste?</h2>
+  <p class="lead">Responde las preguntas; aparecen una a una con retroalimentación inmediata.</p>
+  <div id="quizBox"></div>
+  <div class="card" id="quizRes" style="display:none;margin-top:12px"></div>
+  <button class="btn sec" id="quizReset" style="margin-top:10px">Reiniciar quiz</button>
+</section>
+
+<!-- 15 RESUMEN -->
+<section class="slide" data-title="Resumen" data-rv='[".grid > .card",".tip"]'>
+  <h2>Resumen: un método para cualquier reto 📌</h2>
+  <div class="grid g3">
+    <div class="card"><h3>1️⃣ Entiende las reglas</h3>Escribe con tus palabras qué hace el programa, qué entra y qué sale. Si puedes jugar una partida en papel, ya lo entiendes.</div>
+    <div class="card"><h3>2️⃣ Piensa los datos</h3>¿Qué va en una lista? ¿Qué va en un diccionario? Decide esto antes de escribir código.</div>
+    <div class="card"><h3>3️⃣ Divide en funciones</h3>Una tarea pequeña por función, con un nombre claro. Define qué recibe y qué devuelve.</div>
+    <div class="card"><h3>4️⃣ Pseudocódigo primero</h3>Escribe la idea en palabras. Después traduce cada línea a Python con ayuda de la tabla.</div>
+    <div class="card"><h3>5️⃣ Prueba cada pieza</h3>Llama cada función con datos de ejemplo antes de armar todo. Un error pequeño es más fácil de encontrar.</div>
+    <div class="card"><h3>6️⃣ Une en el bucle</h3>El bucle principal solo coordina: llama funciones, revisa condiciones y cambia el turno.</div>
+  </div>
+  <div class="tip">Un programa grande es una suma de funciones pequeñas que ya probaste. Avanza una pieza a la vez y celebra cada una que funcione. 🎉</div>
+</section>
+
+</main>
+<div class="nav">
+  <button class="btn sec" id="prev">← Anterior</button>
+  <div id="counter"></div><div id="dots"></div>
+  <button class="btn" id="next">Siguiente →</button>
+</div>
+<div id="index"><div class="box"><h3 style="margin-top:0">Índice de diapositivas</h3><div id="indexList"></div></div></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+/* --- navegación y revelado progresivo --- */
+var slides=$$('.slide'),cur=0,units=[],step=[];
+function earliest(u){return u.reduce(function(a,b){return (a.compareDocumentPosition(b)&4)?a:b})}
+function buildUnits(){
+  slides.forEach(function(s,i){
+    var cfg=[];try{cfg=JSON.parse(s.getAttribute('data-rv')||'[]')}catch(e){cfg=[]}
+    var seen=[],list=[];
+    cfg.forEach(function(item){
+      var grouped=Array.isArray(item),sels=grouped?item:[item],els=[];
+      sels.forEach(function(sel){$$(sel,s).forEach(function(e){if(seen.indexOf(e)<0){seen.push(e);els.push(e)}})});
+      if(!els.length)return;
+      if(grouped){list.push(els)}else{els.forEach(function(e){list.push([e])})}
+    });
+    list.sort(function(a,b){return (earliest(a).compareDocumentPosition(earliest(b))&4)?-1:1});
+    units[i]=list;step[i]=0;
+    list.forEach(function(u){u.forEach(function(e){e.classList.add('rv')})});
+  });
+}
+function paintDots(){var d=$('#dots');d.innerHTML='';for(var k=0;k<units[cur].length;k++){var i=document.createElement('i');if(k<step[cur])i.className='on';d.appendChild(i)}}
+function updateUI(){
+  var len=units[cur].length;
+  $('#counter').textContent=(cur+1)+' / '+slides.length;
+  $('#bar').style.width=((cur+(len?step[cur]/len:1))/slides.length*100)+'%';
+  $('#title').textContent=slides[cur].dataset.title||'';
+  paintDots();
+  $('#prev').disabled=(cur===0&&step[cur]<=1);
+  $('#next').disabled=(cur===slides.length-1&&step[cur]>=len);
+}
+function apply(i){units[i].forEach(function(u,k){u.forEach(function(e){e.classList.toggle('in',k<step[i])})})}
+function setStep(i,n){
+  var len=units[i].length,old=step[i];
+  step[i]=Math.max(0,Math.min(len,n));apply(i);
+  if(step[i]>old){try{units[i][step[i]-1][0].scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+  updateUI();
+}
+function show(i,mode){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach(function(s,k){s.classList.toggle('active',k===cur)});
+  $('#stage').scrollTop=0;
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+  var len=units[cur].length;
+  if(mode==='all'){step[cur]=len;apply(cur);updateUI()}
+  else{step[cur]=0;apply(cur);setStep(cur,Math.min(1,len))}
+}
+function next(){if(step[cur]<units[cur].length){setStep(cur,step[cur]+1)}else if(cur<slides.length-1){show(cur+1,'fwd')}}
+function prev(){if(step[cur]>1){setStep(cur,step[cur]-1)}else if(cur>0){show(cur-1,'all')}}
+$('#prev').onclick=prev;$('#next').onclick=next;
+document.addEventListener('keydown',function(e){
+  var t=e.target.tagName;
+  if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
+  if($('#index').classList.contains('open')&&e.key!=='Escape'&&e.key!=='i'&&e.key!=='I')return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&t!=='BUTTON')){e.preventDefault();next()}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}
+  else if(e.key==='Home'){show(0,'fwd')}
+  else if(e.key==='End'){show(slides.length-1,'all')}
+  else if(e.key==='a'||e.key==='A'){setStep(cur,units[cur].length)}
+  else if(e.key==='i'||e.key==='I'){$('#index').classList.toggle('open')}
+  else if(e.key==='Escape'){$('#index').classList.remove('open')}
+});
+var tx=null;
+document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',function(e){
+  if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(Math.abs(dx)>70&&!/INPUT|SELECT/.test(e.target.tagName)){if(dx<0){next()}else{prev()}}
+},{passive:true});
+$('#btnTheme').onclick=function(){var d=document.documentElement;d.dataset.theme=(d.dataset.theme==='light'?'dark':'light')};
+$('#btnAll').onclick=function(){document.body.classList.toggle('all');var on=document.body.classList.contains('all');$('#btnAll').textContent=on?'Ver por pasos':'Ver todas';if(!on){show(cur,'all')}};
+$('#btnRev').onclick=function(){setStep(cur,units[cur].length)};
+$('#btnIndex').onclick=function(){$('#index').classList.add('open')};
+$('#index').onclick=function(e){if(e.target.id==='index')$('#index').classList.remove('open')};
+slides.forEach(function(s,i){
+  var b=document.createElement('button');b.textContent=(i+1)+'. '+(s.dataset.title||'');
+  b.onclick=function(){show(i,i>cur?'fwd':'all');$('#index').classList.remove('open')};
+  $('#indexList').appendChild(b);
+});
+$$('[data-ans]').forEach(function(b){var lab=b.textContent;b.onclick=function(){var a=$('#'+b.dataset.ans);a.classList.toggle('show');b.textContent=a.classList.contains('show')?'Ocultar pista':lab}});
+/* botones "Ver código" creados dinámicamente */
+document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('.revbtn'):null;if(!b)return;
+  var a=b.nextElementSibling;if(!a)return;
+  a.classList.toggle('show');
+  b.textContent=a.classList.contains('show')?'🙈 Ocultar código':'👀 Ver código en Python';
+});
+
+/* --- resaltador de Python --- */
+var KW='def return if elif else for while in not and or True False None class break continue pass lambda with as try except finally raise del global nonlocal yield assert import from is'.split(' ');
+var BIN='print len range input int str float bool list dict set tuple type enumerate zip map filter sorted max min sum abs round any all isinstance'.split(' ');
+function hl(s){
+  return esc(s).replace(/(#[^\n]*)|(f?"(?:[^"\\]|\\.)*"|f?'(?:[^'\\]|\\.)*')|\b([A-Za-z_][A-Za-z_0-9]*)\b|(\b\d+(?:\.\d+)?\b)/g,
+  function(m,c,st,w,n){
+    if(c)return '<span class="cm">'+c+'</span>';
+    if(st)return '<span class="sv">'+st+'</span>';
+    if(w){if(KW.indexOf(w)>=0)return '<span class="kw">'+w+'</span>';if(BIN.indexOf(w)>=0)return '<span class="fn">'+w+'</span>';return w}
+    if(n)return '<span class="nu">'+n+'</span>';
+    return m;
+  });
+}
+function PY(s,cls){return '<pre class="code'+(cls?' '+cls:'')+'">'+hl(s.replace(/^\n/,'').replace(/\s+$/,''))+'</pre>'}
+function OUT(s){return '<div class="out-label">▶ Salida:</div><div class="out">'+esc(s)+'</div>'}
+function ERR(s){return '<div class="out-label">❌ Error:</div><div class="out" style="color:#fca5a5">'+esc(s)+'</div>'}
+function STATE(s){return '<div class="out-label">🔍 Estado de las variables:</div><div class="out">'+esc(s)+'</div>'}
+function NOTE(m){return '<p class="muted" style="margin:6px 0;font-size:.9rem">'+m+'</p>'}
+function BRD(a){var h='<table class="bd">';for(var r=0;r<3;r++){h+='<tr>';for(var c=0;c<3;c++){var v=a[r*3+c];h+='<td class="'+(v==='*'?'mi':(v==='.'?'sf':''))+'">'+esc(v)+'</td>'}h+='</tr>'}return h+'</table>'}
+function setChips(sel,key,val){$$(sel).forEach(function(b){var v=String(b.dataset[key])===String(val);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v?'true':'false')})}
+function Sel(id,items){
+  var o=$('#'+id+'Opts'),out=$('#'+id+'Out');if(!o)return;
+  items.forEach(function(it,i){var b=document.createElement('button');b.className='chip';b.setAttribute('data-i',i);b.textContent=it.l;o.appendChild(b)});
+  function draw(i){setChips('#'+id+'Opts .chip','i',i);var it=items[i];out.innerHTML=(it.t?'<p style="margin:6px 0 4px;font-size:.93rem">'+it.t+'</p>':'')+(it.code?PY(it.code):'')+it.h()}
+  o.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.chip'):null;if(b&&o.contains(b))draw(+b.getAttribute('data-i'))});
+  draw(0);
+}
+function Ex(sel,groups,what){
+  var card=$(sel);if(!card)return;
+  card.classList.add('prac');
+  var box=document.createElement('div');box.className='pgl';card.insertBefore(box,card.firstChild);
+  var G=groups.map(function(g){return {g:g,seen:{}}});
+  function els(g){return g.items?$$(g.items,card):[]}
+  function update(){
+    $$('.gd',card).forEach(function(e){e.classList.remove('gd');e.removeAttribute('data-gd')});
+    var tot=0,n=0,first=null;
+    G.forEach(function(s){var g=s.g,L=els(g);tot+=L.length;L.forEach(function(e,i){if(s.seen[i])n++});if(!first)L.forEach(function(e,i){if(!s.seen[i]&&!first)first={el:e,txt:g.text}})});
+    var all=tot>0&&n>=tot;
+    if(first&&!all){first.el.classList.add('gd');first.el.setAttribute('data-gd',first.txt||'Pulsa aquí')}
+    var h='<div class="pgt"><b>Explorado:</b> '+n+' de '+tot+' '+(what||'casos')+'</div><div class="pgbar"><i style="width:'+(tot?Math.round(100*Math.min(n,tot)/tot):0)+'%"></i></div>';
+    if(all)h+='<div class="pgdone">✅ ¡Exploraste todo!</div>';
+    box.innerHTML=h;card.classList.toggle('alldone',all);
+  }
+  card.addEventListener('click',function(ev){G.forEach(function(s){var g=s.g;if(g.items)els(g).forEach(function(e,i){if(e.contains(ev.target))s.seen[i]=1})});setTimeout(update,0)});
+  update();
+}
+function ExSel(id,txt,what){Ex('#'+id+'Card',[{items:'#'+id+'Opts .chip',pre:1,text:txt||'Pulsa aquí'}],what||'casos')}
+function Pg(sel,cfg){
+  var card=$(sel),done={},nd=0,total=cfg.total,pcur=0;
+  card.classList.add('prac');
+  var box=document.createElement('div');box.className='pgl';card.insertBefore(box,card.firstChild);
+  function clear(){$$('.gd',card).forEach(function(e){e.classList.remove('gd');e.removeAttribute('data-gd')})}
+  function draw(){
+    var h='<div class="pgt"><b>Resueltos:</b> '+nd+' de '+total+' '+cfg.what+'</div><div class="pgbar"><i style="width:'+Math.round(100*nd/total)+'%"></i></div>';
+    if(nd<total){h+='<div class="pgs">'+cfg.steps.map(function(s,i){return '<span class="pgst'+(i+1===pcur?' on':(i+1<pcur?' ok':''))+'">'+(i+1)+'. '+s[0]+'</span>'}).join('')+'</div>'}
+    else{h+='<div class="pgdone">✅ ¡Perfecto! Resolviste los '+total+' ejercicios.</div>'}
+    box.innerHTML=h;card.classList.toggle('alldone',nd===total);
+  }
+  function guide(k,txt){if(nd>=total)return;pcur=k;clear();var s=cfg.steps[k-1];if(s){var t=$(s[2]);if(t){t.classList.add('gd');t.setAttribute('data-gd',txt||s[1])}}draw()}
+  function pick(last,n){var c=[],i;for(i=0;i<n;i++)if(!done[i]&&i!==last)c.push(i);if(!c.length)for(i=0;i<n;i++)if(i!==last)c.push(i);return c.length?c[Math.floor(Math.random()*c.length)]:0}
+  function res(ok,idx){if(ok&&!done[idx]){done[idx]=1;nd++;draw()}}
+  draw();guide(1);
+  return {guide:guide,pick:pick,res:res};
+}
+
+/* ===== Código real del programa (generado desde el .py probado) ===== */
+var CODE={
+  crear_tablero:String.raw`def crear_tablero():
+    """Crea el tablero visible: 9 casillas cubiertas con '?'."""
+    return ["?" for _ in range(9)]`,
+  colocar_minas:String.raw`def colocar_minas(cantidad):
+    """Elige al azar las posiciones (0 a 8) donde hay minas."""
+    return random.sample(range(9), cantidad)`,
+  mostrar_tablero:String.raw`def mostrar_tablero(tablero):
+    """Muestra el tablero en formato 3x3."""
+    print()
+    print(f" {tablero[0]} | {tablero[1]} | {tablero[2]}")
+    print("---+---+---")
+    print(f" {tablero[3]} | {tablero[4]} | {tablero[5]}")
+    print("---+---+---")
+    print(f" {tablero[6]} | {tablero[7]} | {tablero[8]}")
+    print()`,
+  validar_jugada:String.raw`def validar_jugada(pos, tablero):
+    """Valida que pos esté en rango y que la casilla siga cubierta."""
+    if pos < 0 or pos > 8:
+        return False
+    if tablero[pos] != "?":
+        return False
+    return True`,
+  pedir_jugada:String.raw`def pedir_jugada(jugador, tablero):
+    """Pide una casilla (1-9) hasta recibir una válida."""
+    while True:
+        try:
+            pos = int(input(f"{jugador['nombre']}, elige casilla (1-9): ")) - 1
+            if validar_jugada(pos, tablero):
+                return pos
+            else:
+                print("Casilla inválida o ya destapada. Intenta de nuevo.")
+        except ValueError:
+            print("Debes escribir un número entre 1 y 9.")`,
+  hay_mina:String.raw`def hay_mina(pos, minas):
+    """Retorna True si la posición está en la lista de minas."""
+    return pos in minas`,
+  destapar:String.raw`def destapar(tablero, minas, pos, jugador):
+    """Destapa la casilla, la registra y suma punto si es segura."""
+    jugador["movimientos"].append(pos)
+    if hay_mina(pos, minas):
+        tablero[pos] = "*"
+    else:
+        tablero[pos] = "."
+        jugador["puntos"] += 1`,
+  quedan_seguras:String.raw`def quedan_seguras(tablero, minas):
+    """True si todavía hay casillas seguras sin destapar."""
+    return tablero.count("?") > len(minas)`,
+  cambiar_turno:String.raw`def cambiar_turno(turno_actual, jugador1, jugador2):
+    """Retorna el jugador que no tiene el turno."""
+    if turno_actual == jugador1:
+        return jugador2
+    else:
+        return jugador1`,
+  jugar_caza_minas:String.raw`def jugar_caza_minas():
+    tablero = crear_tablero()
+    minas = colocar_minas(2)
+
+    jugador1 = {"nombre": "Jugador 1", "puntos": 0, "movimientos": []}
+    jugador2 = {"nombre": "Jugador 2", "puntos": 0, "movimientos": []}
+    turno_actual = jugador1
+
+    print("=== CAZA DE MINAS 3x3 ===")
+    print("Hay 2 minas escondidas. ¡No las pises!")
+    mostrar_tablero(tablero)
+
+    while True:
+        pos = pedir_jugada(turno_actual, tablero)
+        destapar(tablero, minas, pos, turno_actual)
+        mostrar_tablero(tablero)
+
+        if hay_mina(pos, minas):
+            ganador = cambiar_turno(turno_actual, jugador1, jugador2)
+            print(f"¡BOOM! {turno_actual['nombre']} pisó una mina.")
+            print(f"¡{ganador['nombre']} gana!")
+            break
+
+        if not quedan_seguras(tablero, minas):
+            print("Se destaparon todas las casillas seguras. ¡Empate!")
+            break
+
+        turno_actual = cambiar_turno(turno_actual, jugador1, jugador2)
+
+    print("\n--- Resumen de la partida ---")
+    print("Jugador 1:", jugador1)
+    print("Jugador 2:", jugador2)`
+};
+var FULL=String.raw`import random
+
+
+def crear_tablero():
+    """Crea el tablero visible: 9 casillas cubiertas con '?'."""
+    return ["?" for _ in range(9)]
+
+
+def colocar_minas(cantidad):
+    """Elige al azar las posiciones (0 a 8) donde hay minas."""
+    return random.sample(range(9), cantidad)
+
+
+def mostrar_tablero(tablero):
+    """Muestra el tablero en formato 3x3."""
+    print()
+    print(f" {tablero[0]} | {tablero[1]} | {tablero[2]}")
+    print("---+---+---")
+    print(f" {tablero[3]} | {tablero[4]} | {tablero[5]}")
+    print("---+---+---")
+    print(f" {tablero[6]} | {tablero[7]} | {tablero[8]}")
+    print()
+
+
+def validar_jugada(pos, tablero):
+    """Valida que pos esté en rango y que la casilla siga cubierta."""
+    if pos < 0 or pos > 8:
+        return False
+    if tablero[pos] != "?":
+        return False
+    return True
+
+
+def pedir_jugada(jugador, tablero):
+    """Pide una casilla (1-9) hasta recibir una válida."""
+    while True:
+        try:
+            pos = int(input(f"{jugador['nombre']}, elige casilla (1-9): ")) - 1
+            if validar_jugada(pos, tablero):
+                return pos
+            else:
+                print("Casilla inválida o ya destapada. Intenta de nuevo.")
+        except ValueError:
+            print("Debes escribir un número entre 1 y 9.")
+
+
+def hay_mina(pos, minas):
+    """Retorna True si la posición está en la lista de minas."""
+    return pos in minas
+
+
+def destapar(tablero, minas, pos, jugador):
+    """Destapa la casilla, la registra y suma punto si es segura."""
+    jugador["movimientos"].append(pos)
+    if hay_mina(pos, minas):
+        tablero[pos] = "*"
+    else:
+        tablero[pos] = "."
+        jugador["puntos"] += 1
+
+
+def quedan_seguras(tablero, minas):
+    """True si todavía hay casillas seguras sin destapar."""
+    return tablero.count("?") > len(minas)
+
+
+def cambiar_turno(turno_actual, jugador1, jugador2):
+    """Retorna el jugador que no tiene el turno."""
+    if turno_actual == jugador1:
+        return jugador2
+    else:
+        return jugador1
+
+
+def jugar_caza_minas():
+    tablero = crear_tablero()
+    minas = colocar_minas(2)
+
+    jugador1 = {"nombre": "Jugador 1", "puntos": 0, "movimientos": []}
+    jugador2 = {"nombre": "Jugador 2", "puntos": 0, "movimientos": []}
+    turno_actual = jugador1
+
+    print("=== CAZA DE MINAS 3x3 ===")
+    print("Hay 2 minas escondidas. ¡No las pises!")
+    mostrar_tablero(tablero)
+
+    while True:
+        pos = pedir_jugada(turno_actual, tablero)
+        destapar(tablero, minas, pos, turno_actual)
+        mostrar_tablero(tablero)
+
+        if hay_mina(pos, minas):
+            ganador = cambiar_turno(turno_actual, jugador1, jugador2)
+            print(f"¡BOOM! {turno_actual['nombre']} pisó una mina.")
+            print(f"¡{ganador['nombre']} gana!")
+            break
+
+        if not quedan_seguras(tablero, minas):
+            print("Se destaparon todas las casillas seguras. ¡Empate!")
+            break
+
+        turno_actual = cambiar_turno(turno_actual, jugador1, jugador2)
+
+    print("\n--- Resumen de la partida ---")
+    print("Jugador 1:", jugador1)
+    print("Jugador 2:", jugador2)
+
+
+if __name__ == "__main__":
+    jugar_caza_minas()`;
+
+/* Caja: pseudocódigo + pistas + botón para ver el código */
+function BOX(it){
+  return (it.pensar?'<div class="tname">🧭 Primero analicemos</div><div class="think"><ol>'+it.pensar.map(function(p){return '<li>'+p+'</li>'}).join('')+'</ol></div>':'')
+   +'<div class="tname">📝 Con ese análisis, el pseudocódigo queda así</div><pre class="pseudo">'+esc(it.pseudo)+'</pre>'
+   +'<div class="hints"><b>💡 Pistas de Python</b><ul>'+it.pistas.map(function(p){return '<li>'+p+'</li>'}).join('')+'</ul></div>'
+   +'<button class="tbtn revbtn" style="margin-top:6px">👀 Ver código en Python</button>'
+   +'<div class="ans">'+PY(CODE[it.fn])+(it.out?OUT(it.out):'')+'</div>';
+}
+
+/* ===== Slide 2: partida de ejemplo ===== */
+(function(){
+  var b=$('#runEx');if(!b)return;
+  b.innerHTML='<div class="tname">▶ Una partida de ejemplo (minas en las casillas 3 y 7)</div>'+PY(String.raw`# Jugador 1 escribe 5, Jugador 2 escribe 1,
+# Jugador 1 escribe 5 (repetida), x (no es número), 9
+# Jugador 2 escribe 3 y pisa una mina`)+OUT(`=== CAZA DE MINAS 3x3 ===
+Hay 2 minas escondidas. ¡No las pises!
+
+ ? | ? | ?
+---+---+---
+ ? | ? | ?
+---+---+---
+ ? | ? | ?
+
+Jugador 1, elige casilla (1-9): 5
+Jugador 2, elige casilla (1-9): 1
+Jugador 1, elige casilla (1-9): 5
+Casilla inválida o ya destapada. Intenta de nuevo.
+Jugador 1, elige casilla (1-9): x
+Debes escribir un número entre 1 y 9.
+Jugador 1, elige casilla (1-9): 9
+Jugador 2, elige casilla (1-9): 3
+
+ . | ? | *
+---+---+---
+ ? | . | ?
+---+---+---
+ ? | ? | .
+
+¡BOOM! Jugador 2 pisó una mina.
+¡Jugador 1 gana!
+
+--- Resumen de la partida ---
+Jugador 1: {'nombre': 'Jugador 1', 'puntos': 2, 'movimientos': [4, 8]}
+Jugador 2: {'nombre': 'Jugador 2', 'puntos': 1, 'movimientos': [0, 2]}`);
+})();
+
+/* ===== Slide 3: datos ===== */
+Sel('dt',[
+  {l:'tablero (lista)',t:'El tablero visible es una <b>lista de 9 elementos</b>. Cada casilla muestra <code>?</code> (cubierta), <code>.</code> (segura) o <code>*</code> (mina).',
+   code:'tablero = ["?", "?", "?",\n           "?", "?", "?",\n           "?", "?", "?"]\n\ntablero[4] = "."   # destapar la casilla del centro\nprint(tablero)',
+   h:function(){return OUT("['?', '?', '?', '?', '.', '?', '?', '?', '?']")+NOTE('Aunque lo dibujamos como 3x3, por dentro es una sola lista con índices del 0 al 8.')}},
+  {l:'minas (lista oculta)',t:'Las minas son otra lista, <b>escondida</b> del jugador, que guarda las posiciones donde hay mina.',
+   code:'minas = [2, 6]\n\nprint(2 in minas)   # ¿hay mina en la posición 2?\nprint(4 in minas)   # ¿y en la 4?',
+   h:function(){return OUT('True\nFalse')+NOTE('Separar el tablero visible de las minas escondidas es una decisión de diseño: el jugador ve una lista y el programa conoce la otra.')}},
+  {l:'jugador (diccionario)',t:'Cada jugador es un <b>diccionario</b> porque agrupa datos de distinto tipo: un nombre (texto), unos puntos (número) y sus jugadas (lista).',
+   code:'jugador1 = {"nombre": "Jugador 1", "puntos": 0, "movimientos": []}\n\njugador1["puntos"] += 1\njugador1["movimientos"].append(4)\nprint(jugador1)',
+   h:function(){return OUT("{'nombre': 'Jugador 1', 'puntos': 1, 'movimientos': [4]}")+NOTE('Se accede a cada dato con su clave: <code>jugador1["puntos"]</code>.')}},
+  {l:'casilla ↔ índice',t:'El jugador cuenta de 1 a 9, pero las listas empiezan en 0. Por eso al leer la jugada se <b>resta 1</b>.',
+   code:'# Lo que escribe el jugador:  1 2 3 / 4 5 6 / 7 8 9\n# Índice en la lista:         0 1 2 / 3 4 5 / 6 7 8\n\ncasilla = 5\npos = casilla - 1\nprint(pos)',
+   h:function(){return OUT('4')+NOTE('Olvidar restar 1 es uno de los errores más comunes (lo verás en la diapositiva de errores).')}}
+]);
+ExSel('dt','Pulsa aquí para ver este dato','datos');
+
+var MP=[{"l": "crear_tablero", "sit": "Antes de jugar hay que dibujar la hoja con los 9 cuadritos tapados.", "q": "¿Con qué estructura de datos representamos esa hoja?", "rec": "Nada. No depende de ningún dato: siempre se crea igual.", "ent": "La lista de 9 casillas <code>\"?\"</code>. Se devuelve porque el programa la necesita guardar en una variable.", "lla": "Una sola vez, al inicio de <code>jugar_caza_minas()</code>.", "sig": "def crear_tablero():"}, {"l": "colocar_minas", "sit": "Alguien esconde las minas en lugares que el jugador no ve.", "q": "¿Dónde están las minas y cuántas hay?", "rec": "La cantidad de minas (un número), para poder cambiarla sin tocar la función.", "ent": "Una lista con las posiciones elegidas, por ejemplo <code>[2, 6]</code>.", "lla": "Una vez, al inicio, justo después de crear el tablero.", "sig": "def colocar_minas(cantidad):"}, {"l": "mostrar_tablero", "sit": "Se les enseña a los jugadores cómo va la partida.", "q": "¿Cómo convierto una lista de 9 elementos en un dibujo de 3 filas?", "rec": "El tablero que se va a dibujar.", "ent": "Nada. Solo imprime en pantalla; nadie necesita un resultado de vuelta.", "lla": "Al inicio y después de cada jugada.", "sig": "def mostrar_tablero(tablero):"}, {"l": "pedir_jugada", "sit": "Se le pregunta al jugador qué casilla quiere destapar.", "q": "¿Cómo consigo una casilla correcta, aunque el jugador se equivoque?", "rec": "El jugador (para saber a quién se le pregunta) y el tablero (para validar la casilla).", "ent": "La posición ya validada, lista para usar como índice de la lista.", "lla": "Al comienzo de cada turno.", "sig": "def pedir_jugada(jugador, tablero):"}, {"l": "validar_jugada", "sit": "Se revisa que la casilla elegida exista y siga tapada.", "q": "¿Esta jugada es aceptable, sí o no?", "rec": "La posición y el tablero.", "ent": "<code>True</code> si es aceptable o <code>False</code> si no. Una pregunta de sí o no se contesta con un booleano.", "lla": "La llama <code>pedir_jugada</code> cada vez que el jugador responde.", "sig": "def validar_jugada(pos, tablero):"}, {"l": "destapar", "sit": "Se descubre la casilla elegida y se anota quién la jugó.", "q": "¿Qué debe cambiar en el juego cuando se destapa una casilla?", "rec": "El tablero y el jugador (lo que cambia), y las minas y la posición (lo que se consulta).", "ent": "Nada. Su efecto es modificar el tablero y el diccionario del jugador.", "lla": "En cada turno, después de pedir la jugada.", "sig": "def destapar(tablero, minas, pos, jugador):"}, {"l": "hay_mina", "sit": "Se mira si había una mina debajo de la casilla.", "q": "¿La posición elegida está entre las posiciones de las minas?", "rec": "La posición y la lista de minas.", "ent": "<code>True</code> o <code>False</code>.", "lla": "La llama <code>destapar</code> (para decidir qué dibujar) y también el bucle principal (para saber si el juego termina).", "sig": "def hay_mina(pos, minas):"}, {"l": "quedan_seguras", "sit": "Se mira si todavía se puede seguir jugando.", "q": "¿Queda al menos una casilla segura sin destapar?", "rec": "El tablero y las minas.", "ent": "<code>True</code> o <code>False</code>.", "lla": "El bucle principal, después de revisar la mina.", "sig": "def quedan_seguras(tablero, minas):"}, {"l": "cambiar_turno", "sit": "Le toca jugar al otro.", "q": "¿Quién es \"el otro\" jugador?", "rec": "Quién juega ahora y los dos jugadores.", "ent": "El jugador al que le toca. Si no se guarda ese resultado, el turno no cambia.", "lla": "El bucle principal, al final de cada turno, y también cuando hay que saber quién gana.", "sig": "def cambiar_turno(turno_actual, jugador1, jugador2):"}, {"l": "jugar_caza_minas", "sit": "Alguien tiene que dirigir la partida de principio a fin.", "q": "¿En qué orden se llaman todas las demás funciones y cuándo se detiene el juego?", "rec": "Nada: crea sus propios datos.", "ent": "Nada: imprime el resultado final.", "lla": "Se llama una vez, al ejecutar el programa.", "sig": "def jugar_caza_minas():"}];
+Sel('mp',MP.map(function(it){return {l:it.l,h:function(){
+  return '<p style="margin:8px 0">🎲 <b>En el juego:</b> '+it.sit+'</p>'
+   +'<div class="kv"><b>❓ Pregunta</b><span>'+it.q+'</span><b>📥 Recibe</b><span>'+it.rec+'</span><b>📤 Entrega</b><span>'+it.ent+'</span><b>📞 La llaman</b><span>'+it.lla+'</span></div>'
+   +'<div class="tname">🧩 Así empieza su definición</div>'+PY(it.sig+'\n    ...   # el cuerpo se escribe en las siguientes diapositivas');
+}}}));
+ExSel('mp','Pulsa aquí para ver esta función','funciones');
+
+var PT=[{"l": "Definir y llamar", "frase": "INICIO sumar_punto(jugador)\n    sumar 1 a jugador.puntos\nFIN\n\n...\nsumar_punto(ana)", "sig": "Todo bloque que empieza con INICIO y termina con FIN es una <b>función</b>: se escribe una sola vez (<b>definir</b>) y se usa las veces que haga falta (<b>llamar</b>). Definir no ejecuta nada; ejecutar ocurre al llamar. Lo que va entre paréntesis son los datos que la función recibe.", "py": "def sumar_punto(jugador):\n    jugador[\"puntos\"] += 1\n\nana = {\"puntos\": 0}\nsumar_punto(ana)   # llamar la función\nsumar_punto(ana)   # y otra vez\nprint(ana[\"puntos\"])", "out": "2", "juego": "Cada función de la guía se define con <code>def</code> y se llama escribiendo su nombre con los datos entre paréntesis."}, {"l": "Decidir (SI / SINO)", "frase": "SI hay_mina(pos, minas) ENTONCES\n    tablero[pos] ← \"*\"\nSINO\n    tablero[pos] ← \".\"\nFIN SI", "sig": "Es una bifurcación: el programa elige uno de dos caminos según una condición que es verdadera o falsa. <code>SI</code> se escribe <code>if</code> y <code>SINO</code> se escribe <code>else</code>. La línea del <code>if</code> y la del <code>else</code> terminan con dos puntos, y lo que va dentro de cada camino lleva sangría (4 espacios). <code>FIN SI</code> no se escribe: la sangría ya marca dónde termina.", "py": "minas = [2, 6]\ntablero = [\"?\"] * 9\npos = 2\nif pos in minas:\n    tablero[pos] = \"*\"\nelse:\n    tablero[pos] = \".\"\nprint(tablero)", "out": "['?', '?', '*', '?', '?', '?', '?', '?', '?']", "juego": "<code>destapar</code> decide qué dibujar en la casilla: asterisco si hay mina, punto si no."}, {"l": "Repetir (MIENTRAS / PARA CADA)", "frase": "MIENTRAS VERDADERO HACER\n    ...\nFIN MIENTRAS\n\nPARA CADA m EN minas HACER\n    ...\nFIN PARA", "sig": "<b>Repetir</b> es hacer lo mismo varias veces. <code>while True:</code> repite sin parar hasta que algo adentro lo detenga (un <code>break</code> o un <code>return</code>). <code>for m in minas:</code> repite una vez por cada elemento de la lista, y <code>m</code> toma el valor de cada uno. Lo que se repite es lo que tiene sangría debajo.", "py": "turno = 1\nwhile True:\n    print(\"Turno\", turno)\n    if turno == 3:\n        break\n    turno += 1\n\nminas = [2, 6]\nfor m in minas:\n    print(\"Hay mina en la posición\", m)", "out": "Turno 1\nTurno 2\nTurno 3\nHay mina en la posición 2\nHay mina en la posición 6", "juego": "<code>pedir_jugada</code> y el bucle principal usan <code>while True</code>. El ejercicio de la pista por fila usa <code>for</code>."}, {"l": "Salir y devolver", "frase": "SALIR DEL BUCLE\n\nretornar valor", "sig": "<code>break</code> sale del ciclo en el que estás y el programa sigue con lo que viene después del ciclo. <code>return</code> sale de la <b>función completa</b> y entrega un valor a quien la llamó. Todo lo que esté escrito después de un <code>return</code> (en ese camino) ya no se ejecuta.", "py": "for n in [1, 2, 3, 4]:\n    if n == 3:\n        break          # sale del for\n    print(\"n vale\", n)\nprint(\"fuera del ciclo\")\n\ndef doble(x):\n    return x * 2       # sale de la función\n    print(\"esto nunca se ejecuta\")\n\nprint(doble(4))", "out": "n vale 1\nn vale 2\nfuera del ciclo\n8", "juego": "El bucle principal usa <code>break</code> cuando el juego termina. Las funciones que responden sí o no usan <code>return True</code> y <code>return False</code>."}, {"l": "Comparar y combinar", "frase": "SI pos < 0 O pos > 8 ENTONCES ...\nSI tablero[pos] ES diferente de \"?\" ENTONCES ...\nSI NO quedan_seguras(...) ENTONCES ...", "sig": "Una comparación da <code>True</code> o <code>False</code>. Se escribe con <code>==</code> (es igual), <code>!=</code> (es diferente), <code>&lt;</code>, <code>&gt;</code>. Para combinar varias: <code>or</code> es verdadera si <b>alguna</b> lo es, <code>and</code> solo si <b>todas</b> lo son y <code>not</code> invierte el resultado. Ojo: un solo <code>=</code> es para asignar, nunca para comparar.", "py": "pos = 9\ntablero = [\"?\"] * 9\nprint(pos < 0 or pos > 8)        # alguna es verdadera\nprint(pos >= 0 and pos <= 8)     # deben ser verdaderas las dos\nprint(not (pos < 0 or pos > 8))  # invierte el resultado\nprint(tablero[0] == \"?\", tablero[0] != \"?\")", "out": "True\nFalse\nFalse\nTrue False", "juego": "<code>validar_jugada</code> usa <code>or</code> y <code>!=</code>. El bucle principal usa <code>not</code> con <code>quedan_seguras</code>."}, {"l": "¿Está o no está? (in)", "frase": "SI pos está dentro de la lista minas ENTONCES\nSI no queda \"?\" dentro del tablero ENTONCES", "sig": "<code>x in lista</code> pregunta si un valor está dentro de una lista y responde <code>True</code> o <code>False</code>. <code>x not in lista</code> pregunta lo contrario. Sirve para no tener que recorrer la lista con un ciclo.", "py": "minas = [2, 6]\nprint(2 in minas)\nprint(4 in minas)\nprint(4 not in minas)\nprint(\"?\" not in [\".\", \"*\", \".\"])", "out": "True\nFalse\nTrue\nTrue", "juego": "<code>hay_mina</code> es justo <code>pos in minas</code>."}, {"l": "Listas", "frase": "tablero[pos] ← \".\"\nagregar pos a movimientos\ncontar cuántos \"?\" hay\ncuántos elementos tiene", "sig": "Una lista guarda valores en orden, numerados desde 0. <code>lista[i] = valor</code> cambia una posición; <code>lista.append(x)</code> agrega al final; <code>lista.count(x)</code> cuenta cuántas veces aparece <code>x</code>; <code>len(lista)</code> dice cuántos elementos tiene.", "py": "tablero = [\"?\"] * 9\ntablero[4] = \".\"              # cambiar una posición\nmovimientos = []\nmovimientos.append(4)         # agregar al final\nmovimientos.append(0)\nprint(tablero.count(\"?\"))     # cuántas \"?\" quedan\nprint(len(movimientos))       # cuántos elementos tiene\nprint(movimientos)", "out": "8\n2\n[4, 0]", "juego": "El tablero y la lista de movimientos de cada jugador son listas. <code>quedan_seguras</code> usa <code>count</code> y <code>len</code>."}, {"l": "Diccionarios", "frase": "mostrar jugador.nombre\nsumar 1 a jugador.puntos\nagregar pos a jugador.movimientos", "sig": "Un diccionario guarda datos con nombre. En vez de números, cada dato se encuentra con su <b>clave</b>: <code>jugador[\"nombre\"]</code>. Para sumar: <code>jugador[\"puntos\"] += 1</code>. Si una clave guarda una lista, se usa como cualquier lista: <code>jugador[\"movimientos\"].append(4)</code>.", "py": "jugador = {\"nombre\": \"Ana\", \"puntos\": 0, \"movimientos\": []}\nprint(jugador[\"nombre\"])            # leer un dato\njugador[\"puntos\"] += 1              # sumar\njugador[\"movimientos\"].append(4)    # usar la lista de adentro\nprint(jugador)", "out": "Ana\n{'nombre': 'Ana', 'puntos': 1, 'movimientos': [4]}", "juego": "Cada jugador es un diccionario con nombre, puntos y movimientos."}, {"l": "Entrada y salida", "frase": "pedir al jugador una casilla\nconvertir a número entero\nrestar 1\nmostrar mensaje", "sig": "<code>input(\"mensaje\")</code> muestra el mensaje y devuelve lo que escriba el usuario, siempre como <b>texto</b>. <code>int(...)</code> convierte ese texto en número entero. <code>print(...)</code> muestra algo en pantalla. Una f-string (<code>f\"...\"</code>) permite meter valores dentro del texto con llaves: <code>{casilla}</code>.", "py": "casilla = int(input(\"Elige casilla (1-9): \"))\npos = casilla - 1\nprint(f\"Elegiste la casilla {casilla}, índice {pos}\")", "out": "Elige casilla (1-9): 5\nElegiste la casilla 5, índice 4", "juego": "<code>pedir_jugada</code> combina <code>input</code>, <code>int</code> y la resta de 1. (El 5 lo escribe el usuario al ejecutar.)"}, {"l": "Extra: errores de entrada", "frase": "SI no se pudo convertir a número ENTONCES\n    mostrar mensaje de error", "sig": "Si el usuario escribe una letra donde se esperaba un número, <code>int()</code> falla con un <code>ValueError</code> y el programa se detiene. <code>try:</code> prueba una acción y <code>except ValueError:</code> dice qué hacer si falla, para que el programa avise y siga funcionando.", "py": "try:\n    pos = int(input(\"Casilla: \")) - 1\n    print(\"pos vale\", pos)\nexcept ValueError:\n    print(\"Eso no es un número\")", "out": "Casilla: x\nEso no es un número", "juego": "Es un complemento para que el juego no se caiga. Si aún no lo han visto en clase, pueden dejarlo para después."}];
+Sel('pt',PT.map(function(it){return {l:it.l,h:function(){
+  return '<div class="tname">🗣️ En pseudocódigo dices</div><pre class="pseudo">'+esc(it.frase)+'</pre>'
+   +'<div class="tname">🧠 Qué significa</div><p style="margin:4px 0">'+it.sig+'</p>'
+   +'<div class="tname">🐍 En Python se escribe</div>'+PY(it.py)+OUT(it.out)
+   +'<div class="tip" style="margin:8px 0 0">🎮 <b>En el juego:</b> '+it.juego+'</div>';
+}}}));
+ExSel('pt','Pulsa aquí para ver esta traducción','traducciones');
+
+/* ===== Slide 6: funciones I ===== */
+var F1=[
+ {l:'crear_tablero',fn:'crear_tablero',
+  pensar:["Antes de jugar necesito un tablero. Lo imagino como una hoja con 9 cuadritos.", "Al comenzar nadie ha destapado nada, así que los 9 cuadritos deben mostrar <code>\"?\"</code>.", "En Python, una colección ordenada de 9 elementos es una <b>lista</b>. Entonces el tablero es una lista de 9 <code>\"?\"</code>.", "La función no necesita ningún dato para hacer esto, así que <b>no recibe parámetros</b>.", "Su trabajo es entregar la lista terminada a quien la pida, por eso el último paso es <b>retornar</b>."],
+  pseudo:'INICIO crear_tablero\n    crear una lista con 9 casillas cubiertas "?"\n    retornar la lista\nFIN',
+  pistas:['Una lista con el mismo elemento repetido se puede crear por comprensión: <code>["?" for _ in range(9)]</code>, o multiplicando: <code>["?"] * 9</code>.','<code>return</code> entrega la lista a quien llamó la función.'],
+  out:null},
+ {l:'colocar_minas',fn:'colocar_minas',
+  pensar:["Las minas deben estar escondidas en lugares que el jugador no pueda adivinar, así que se eligen <b>al azar</b>.", "Un lugar del tablero se identifica con su índice, de 0 a 8. Esas son las posiciones posibles.", "Una casilla no puede tener dos minas, así que las posiciones elegidas deben ser <b>distintas</b>.", "Quiero poder cambiar la cantidad de minas sin reescribir la función, así que la cantidad entra como <b>parámetro</b>.", "Lo que entrego es el conjunto de posiciones elegidas: una <b>lista</b> como <code>[2, 6]</code>."],
+  pseudo:'INICIO colocar_minas(cantidad)\n    elegir al azar "cantidad" posiciones distintas entre 0 y 8\n    retornar esas posiciones en una lista\nFIN',
+  pistas:['Al inicio del archivo escribe <code>import random</code> para poder usar números al azar.','<code>random.sample(opciones, k)</code> elige <code>k</code> elementos distintos de <code>opciones</code> y devuelve una lista (no repite).','<code>range(9)</code> produce los números del 0 al 8, que son los índices del tablero.'],
+  out:null},
+ {l:'mostrar_tablero',fn:'mostrar_tablero',
+  pensar:["El jugador no entiende una lista de 9 elementos; entiende un dibujo de 3 filas con 3 casillas cada una.", "La fila de arriba son las posiciones 0, 1 y 2; la del medio, 3, 4 y 5; la de abajo, 6, 7 y 8.", "Entre una fila y otra se dibuja una línea separadora para que se vea como cuadrícula.", "Solo hay que <b>mostrar</b>. Nadie necesita un resultado de vuelta, así que esta función no usa <code>return</code>.", "Por eso el pseudocódigo es un patrón: fila, separador, fila, separador, fila."],
+  pseudo:'INICIO mostrar_tablero(tablero)\n    imprimir tablero[0], tablero[1], tablero[2]\n    imprimir separador\n    imprimir tablero[3], tablero[4], tablero[5]\n    imprimir separador\n    imprimir tablero[6], tablero[7], tablero[8]\nFIN',
+  pistas:['Una f-string inserta valores dentro de un texto: <code>f" {tablero[0]} | {tablero[1]} | {tablero[2]}"</code>.','El separador es solo un texto: <code>print("---+---+---")</code>.','<code>print()</code> sin nada dentro imprime una línea en blanco.'],
+  out:' ? | ? | ?\n---+---+---\n ? | . | ?\n---+---+---\n ? | ? | ?'},
+ {l:'validar_jugada',fn:'validar_jugada',
+  pensar:["Los jugadores se equivocan: escriben 0, escriben 15, o eligen una casilla que ya se destapó. Hay que filtrar eso antes de destapar.", "Primera pregunta: <b>¿la posición existe?</b> Existe solo si está entre 0 y 8. Si no, la jugada no sirve.", "Segunda pregunta: <b>¿la casilla sigue tapada?</b> Si ya no dice <code>\"?\"</code>, ya se destapó.", "El orden importa: si miro <code>tablero[15]</code> sin revisar antes el rango, Python se rompe con un error. Por eso el rango va primero.", "La respuesta es sí o no, así que la función devuelve <code>True</code> o <code>False</code>. Cada \"no\" retorna <code>False</code> de inmediato; si pasa las dos preguntas, retorna <code>True</code>."],
+  pseudo:'INICIO validar_jugada(pos, tablero)\n    SI pos < 0 O pos > 8 ENTONCES\n        retornar FALSO\n    FIN SI\n    SI tablero[pos] ES diferente de "?" ENTONCES\n        retornar FALSO\n    FIN SI\n    retornar VERDADERO\nFIN',
+  pistas:['"O" se escribe <code>or</code> y "diferente de" se escribe <code>!=</code>.','<code>return</code> termina la función de inmediato: si ya devolviste <code>False</code>, el resto no se ejecuta.','Revisa primero el rango y después <code>tablero[pos]</code>. Si lo haces al revés, una posición como 9 causaría un <code>IndexError</code>.','Los valores booleanos se escriben con mayúscula inicial: <code>True</code> y <code>False</code>.'],
+  out:null},
+ {l:'hay_mina',fn:'hay_mina',
+  pensar:["Después de destapar, el programa debe saber si el jugador pisó una mina.", "Las minas son una lista de posiciones. La pregunta es: <b>¿la posición elegida está en esa lista?</b>", "La respuesta es sí o no, así que devuelve <code>True</code> o <code>False</code>.", "Aunque es corta, conviene que sea una función: así el bucle principal se lee casi como una frase, \"si hay mina...\"."],
+  pseudo:'INICIO hay_mina(pos, minas)\n    SI pos está dentro de la lista minas ENTONCES\n        retornar VERDADERO\n    SINO\n        retornar FALSO\n    FIN SI\nFIN',
+  pistas:['<code>x in lista</code> revisa si un valor está en una lista y da <code>True</code> o <code>False</code>. Lo contrario es <code>x not in lista</code>.','Como <code>pos in minas</code> ya es un valor booleano, puedes retornarlo directamente sin escribir el <code>if</code>.'],
+  out:null}
+];
+Sel('f1',F1.map(function(it){return {l:it.l,h:function(){return BOX(it)}}}));
+ExSel('f1','Pulsa aquí para ver esta función','funciones');
+
+/* ===== Slide 7: funciones II ===== */
+var F2=[
+ {l:'pedir_jugada',fn:'pedir_jugada',
+  pensar:["Necesito conseguir una casilla del jugador y <b>no puedo seguir hasta que sea válida</b>.", "\"Hasta que sea válida\" significa <b>repetir</b>, así que va dentro de un ciclo <code>while True</code>.", "Dentro del ciclo hago tres cosas: preguntar, convertir el texto a número, y restar 1 para pasar de \"casilla 1 a 9\" a \"índice 0 a 8\".", "Decidir si la jugada sirve no es trabajo de esta función. Ya existe <code>validar_jugada</code>, así que se la <b>llama</b> y se le hace caso.", "Si la jugada es válida, se entrega con <code>return</code> (que además sale del ciclo). Si no, se avisa y el ciclo vuelve a preguntar.", "Recibe el <b>jugador</b> (para decir de quién es el turno) y el <b>tablero</b> (para que <code>validar_jugada</code> sepa qué está destapado).", "Extra: si el usuario escribe una letra, <code>int()</code> falla. Con <code>try/except</code> el programa avisa en lugar de romperse."],
+  pseudo:'INICIO pedir_jugada(jugador, tablero)\n    MIENTRAS VERDADERO HACER\n        pedir al jugador una casilla (1 a 9)\n        convertir el texto a número entero\n        restar 1 para obtener el índice\n        SI validar_jugada(pos, tablero) ENTONCES\n            retornar pos\n        SINO\n            mostrar mensaje de casilla inválida\n        FIN SI\n        SI no se pudo convertir a número ENTONCES\n            mostrar mensaje de error\n        FIN SI\n    FIN MIENTRAS\nFIN',
+  pistas:['<code>while True:</code> repite sin parar hasta que algo lo detenga. Aquí lo detiene el <code>return</code>.','<code>input("mensaje")</code> muestra el mensaje y devuelve <b>texto</b>. Para convertirlo a número usa <code>int(...)</code>.','Si el texto no es un número, <code>int()</code> lanza un <code>ValueError</code>. Se atrapa con <code>try:</code> ... <code>except ValueError:</code>.','Para leer el nombre del jugador usa su clave: <code>jugador["nombre"]</code>. Dentro de una f-string con comillas dobles, usa comillas simples para la clave: <code>f"{jugador[\'nombre\']}"</code>.'],
+  out:null},
+ {l:'destapar',fn:'destapar',
+  pensar:["Cuando ya tengo una posición válida, hay que <b>hacer la jugada</b>. Son tres cosas: anotarla, descubrir la casilla y dar puntos si corresponde.", "Anotar: la posición se agrega a la lista de movimientos del jugador.", "Descubrir: si hay mina, el tablero muestra <code>\"*\"</code>; si no, muestra <code>\".\"</code>. Para saber si hay mina se reutiliza <code>hay_mina</code>.", "Puntuar: solo la casilla segura suma 1 punto, por eso va en la rama del \"SINO\".", "No devuelve nada: su trabajo es <b>modificar</b> el tablero y el diccionario del jugador, que existen afuera.", "Por eso recibe cuatro cosas: modifica dos (<code>tablero</code> y <code>jugador</code>) y consulta otras dos (<code>minas</code> y <code>pos</code>)."],
+  pseudo:'INICIO destapar(tablero, minas, pos, jugador)\n    agregar pos a jugador.movimientos\n    SI hay_mina(pos, minas) ENTONCES\n        tablero[pos] ← "*"\n    SINO\n        tablero[pos] ← "."\n        sumar 1 a jugador.puntos\n    FIN SI\nFIN',
+  pistas:['Para agregar un elemento al final de una lista: <code>lista.append(x)</code>. La lista del jugador está en <code>jugador["movimientos"]</code>.','Para cambiar una casilla: <code>tablero[pos] = "*"</code>.','<code>jugador["puntos"] += 1</code> es lo mismo que <code>jugador["puntos"] = jugador["puntos"] + 1</code>.','Puedes llamar a otra función dentro de un <code>if</code>: <code>if hay_mina(pos, minas):</code>.'],
+  out:null},
+ {l:'quedan_seguras',fn:'quedan_seguras',
+  pensar:["Después de cada jugada hay que saber si el juego puede continuar. Si ya no queda ninguna casilla segura por destapar, es empate.", "Para saberlo cuento cuántas casillas siguen cubiertas, es decir, cuántos <code>\"?\"</code> hay en el tablero.", "Mientras el juego sigue, <b>ninguna mina está destapada</b> (si alguien la pisa, el juego termina). Entonces todas las minas están entre las cubiertas.", "Si hay más casillas cubiertas que minas, al menos una cubierta es segura. Ejemplo: 7 cubiertas y 2 minas dejan 5 seguras; 2 cubiertas y 2 minas dejan 0.", "La respuesta es sí o no: devuelve <code>True</code> o <code>False</code>."],
+  pseudo:'INICIO quedan_seguras(tablero, minas)\n    contar cuántas casillas siguen cubiertas "?"\n    SI esa cantidad es mayor que la cantidad de minas ENTONCES\n        retornar VERDADERO\n    SINO\n        retornar FALSO\n    FIN SI\nFIN',
+  pistas:['<code>lista.count(x)</code> devuelve cuántas veces aparece <code>x</code> en la lista.','<code>len(lista)</code> devuelve cuántos elementos tiene.','Mientras el juego sigue, las minas siempre están cubiertas. Si hay más casillas cubiertas que minas, todavía quedan seguras.','Una comparación como <code>a &gt; b</code> ya da <code>True</code> o <code>False</code>: puedes retornarla directo.'],
+  out:null},
+ {l:'cambiar_turno',fn:'cambiar_turno',
+  pensar:["Si el juego sigue, le toca al otro jugador. Solo hay dos, así que si juega el 1 sigue el 2, y si juega el 2 sigue el 1.", "Para decidir necesito saber quién juega ahora (<code>turno_actual</code>) y quiénes son los dos jugadores (<code>jugador1</code> y <code>jugador2</code>).", "La función <b>devuelve</b> al otro jugador. Quien la llama debe guardar ese resultado; si no, el turno nunca cambia.", "También sirve para saber quién gana cuando alguien pisa una mina: el ganador es \"el otro\"."],
+  pseudo:'INICIO cambiar_turno(turno_actual, jugador1, jugador2)\n    SI turno_actual ES jugador1 ENTONCES\n        retornar jugador2\n    SINO\n        retornar jugador1\n    FIN SI\nFIN',
+  pistas:['"Es igual a" se escribe <code>==</code> (dos signos). Un solo <code>=</code> es para asignar.','Una función puede retornar cualquier cosa, incluso un diccionario completo.','Quien llama a la función guarda el resultado: <code>turno_actual = cambiar_turno(...)</code>.'],
+  out:null}
+];
+Sel('f2',F2.map(function(it){return {l:it.l,h:function(){return BOX(it)}}}));
+ExSel('f2','Pulsa aquí para ver esta función','funciones');
+
+/* ===== Slide 8: bucle principal ===== */
+(function(){
+  var it={fn:'jugar_caza_minas',
+   pensar:["Primero hay que <b>preparar</b> todo: llamar a <code>crear_tablero</code>, llamar a <code>colocar_minas</code>, crear los dos diccionarios de jugadores y decidir que empieza el jugador 1.", "Enseño el tablero vacío para que se vea el punto de partida: llamo a <code>mostrar_tablero</code>.", "Una partida es repetir turnos sin saber cuántos serán, así que todo lo demás va dentro de un <code>while True</code>.", "En cada turno necesito la casilla del jugador. Para eso <b>llamo a la función que me la entrega</b>: <code>pedir_jugada</code>. Ella ya se encarga de validarla, así que aquí no me preocupo de eso.", "Con la casilla en mano, la destapo (<code>destapar</code>) y muestro cómo quedó el tablero (<code>mostrar_tablero</code>).", "Primera revisión: <b>¿pisó una mina?</b> Se lo pregunto a <code>hay_mina</code>. Si es que sí, gana el otro jugador (lo obtengo con <code>cambiar_turno</code>), muestro el mensaje y salgo del ciclo con <code>break</code>.", "Segunda revisión: <b>¿quedan casillas seguras?</b> Si ya no quedan, es empate y también salgo con <code>break</code>. Va después de la primera porque si alguien pisó una mina no tiene sentido hablar de empate.", "Si nadie ha terminado, paso el turno con <code>cambiar_turno</code> y guardo el resultado en <code>turno_actual</code>. El ciclo vuelve a empezar.", "Cuando se sale del ciclo, muestro el resumen de los dos diccionarios."],
+   pseudo:'INICIO jugar_caza_minas\n    tablero ← crear_tablero()\n    minas ← colocar_minas(2)\n    jugador1 ← {nombre: "Jugador 1", puntos: 0, movimientos: []}\n    jugador2 ← {nombre: "Jugador 2", puntos: 0, movimientos: []}\n    turno_actual ← jugador1\n    mostrar_tablero(tablero)\n\n    MIENTRAS VERDADERO HACER\n        pos ← pedir_jugada(turno_actual, tablero)\n        destapar(tablero, minas, pos, turno_actual)\n        mostrar_tablero(tablero)\n\n        SI hay_mina(pos, minas) ENTONCES\n            ganador ← cambiar_turno(turno_actual, jugador1, jugador2)\n            mostrar "BOOM" y el ganador\n            SALIR DEL BUCLE\n        FIN SI\n\n        SI NO quedan_seguras(tablero, minas) ENTONCES\n            mostrar "Empate"\n            SALIR DEL BUCLE\n        FIN SI\n\n        turno_actual ← cambiar_turno(turno_actual, jugador1, jugador2)\n    FIN MIENTRAS\n\n    mostrar los diccionarios de ambos jugadores\nFIN',
+   pistas:['Un diccionario se crea con llaves: <code>{"nombre": "Jugador 1", "puntos": 0, "movimientos": []}</code>.','<code>turno_actual = jugador1</code> no copia el diccionario: la variable apunta al mismo diccionario. Por eso lo que cambie <code>destapar</code> se ve en <code>jugador1</code>.','<code>while True:</code> repite sin parar. Para salir usa <code>break</code>.','"SI NO ..." se escribe <code>if not ...:</code>.','<code>print("Jugador 1:", jugador1)</code> muestra el diccionario completo.','Para que el juego arranque al ejecutar el archivo, termina con <code>if __name__ == "__main__":</code> y dentro llama a <code>jugar_caza_minas()</code>.']};
+  $('#mlCard').innerHTML=BOX(it);
+})();
+
+/* ===== Slide 9: traza ===== */
+function TR(a,tx,j1,j2,turno){return '<p style="margin:6px 0">'+tx+'</p><div class="row" style="align-items:flex-start">'+BRD(a)+'<div style="flex:1;min-width:250px">'+STATE('turno_actual → '+turno+'\njugador1 → '+j1+'\njugador2 → '+j2)+'</div></div>'}
+var Q9='?';
+Sel('tz',[
+ {l:'Inicio',h:function(){return TR(['?','?','?','?','?','?','?','?','?'],'Se crea el tablero, se esconden las minas en <code>[2, 6]</code> y empieza el Jugador 1.','puntos 0, movimientos []','puntos 0, movimientos []','Jugador 1')}},
+ {l:'Turno 1',h:function(){return TR(['?','?','?','?','.','?','?','?','?'],'Jugador 1 escribe <b>5</b>. <code>pos = 5 - 1 = 4</code>. Es válida, no es mina: se marca <code>.</code> y suma 1 punto. Cambia el turno.','puntos 1, movimientos [4]','puntos 0, movimientos []','Jugador 2')}},
+ {l:'Turno 2',h:function(){return TR(['.','?','?','?','.','?','?','?','?'],'Jugador 2 escribe <b>1</b>. <code>pos = 0</code>. Casilla segura: suma 1 punto. Cambia el turno.','puntos 1, movimientos [4]','puntos 1, movimientos [0]','Jugador 1')}},
+ {l:'Entradas inválidas',h:function(){return TR(['.','?','?','?','.','?','?','?','?'],'Jugador 1 escribe <b>5</b>: <code>pos = 4</code> ya está destapada, <code>validar_jugada</code> da <code>False</code>, se muestra el aviso y se vuelve a preguntar. Luego escribe <b>x</b>: <code>int("x")</code> lanza <code>ValueError</code> y se muestra otro aviso. Nada cambió.','puntos 1, movimientos [4]','puntos 1, movimientos [0]','Jugador 1')}},
+ {l:'Turno 3',h:function(){return TR(['.','?','?','?','.','?','?','?','.'],'Jugador 1 escribe <b>9</b>. <code>pos = 8</code>. Casilla segura: suma otro punto. Cambia el turno.','puntos 2, movimientos [4, 8]','puntos 1, movimientos [0]','Jugador 2')}},
+ {l:'Turno 4 (BOOM)',h:function(){return TR(['.','?','*','?','.','?','?','?','.'],'Jugador 2 escribe <b>3</b>. <code>pos = 2</code>, y <code>2 in minas</code> es <code>True</code>. Se marca <code>*</code>, el programa muestra "¡BOOM!" y gana el Jugador 1. Se sale del bucle con <code>break</code>.','puntos 2, movimientos [4, 8]','puntos 1, movimientos [0, 2]','Jugador 2 (perdió)')}}
+]);
+ExSel('tz','Pulsa aquí para ver este momento','momentos');
+
+/* ===== Slide 10: errores ===== */
+Sel('er',[
+ {l:'Olvidar break',t:'El juego detecta la mina, imprime el mensaje... y sigue pidiendo jugadas.',
+  code:'if hay_mina(pos, minas):\n    print("¡BOOM!")\n    # falta break aquí',
+  h:function(){return OUT('¡BOOM!\nJugador 1, elige casilla (1-9): \nJugador 1, elige casilla (1-9): \n... (el bucle no termina nunca)')+NOTE('Sin <code>break</code>, el <code>while True</code> no tiene salida. Agrega <code>break</code> dentro de cada <code>if</code> que termina el juego.')}},
+ {l:'No convertir con int()',t:'<code>input()</code> siempre devuelve texto. Comparar texto con números falla.',
+  code:'pos = input("Casilla: ")\nif pos < 0 or pos > 8:\n    print("fuera de rango")',
+  h:function(){return ERR("TypeError: '<' not supported between instances of 'str' and 'int'")+NOTE('Arreglo: <code>pos = int(input("Casilla: ")) - 1</code>.')}},
+ {l:'Olvidar restar 1',t:'El jugador escribe 9 pero la lista solo llega al índice 8.',
+  code:'pos = int(input("Casilla: "))   # falta  - 1\ntablero[pos] = "."',
+  h:function(){return ERR('IndexError: list index out of range')+NOTE('Se escribe 9, el índice es 9 y la lista solo tiene índices del 0 al 8. Arreglo: restar 1 al leer la jugada.')}},
+ {l:'= en lugar de ==',t:'Un solo <code>=</code> asigna. Para comparar se usan dos.',
+  code:'if tablero[pos] = "?":\n    print("casilla cubierta")',
+  h:function(){return ERR("SyntaxError: cannot assign to subscript here. Maybe you meant '==' instead of '='?")+NOTE('Python te sugiere el arreglo en el mismo mensaje. Léelo con calma.')}},
+ {l:'Olvidar return True',t:'Si la función no llega a un <code>return</code>, devuelve <code>None</code>, que cuenta como falso.',
+  code:'def validar_jugada(pos, tablero):\n    if pos < 0 or pos > 8:\n        return False\n    if tablero[pos] != "?":\n        return False\n    # falta return True\n\nprint(validar_jugada(4, ["?"] * 9))',
+  h:function(){return OUT('None')+NOTE('Con este error, <code>pedir_jugada</code> diría "inválida" siempre y nunca avanzaría. Al final de la función agrega <code>return True</code>.')}},
+ {l:'Turno que no cambia',t:'Si se escribe mal la asignación, juega siempre la misma persona.',
+  code:'cambiar_turno(turno_actual, jugador1, jugador2)   # el resultado se pierde\n# correcto:\nturno_actual = cambiar_turno(turno_actual, jugador1, jugador2)',
+  h:function(){return OUT('Jugador 1, elige casilla (1-9): \nJugador 1, elige casilla (1-9): \nJugador 1, elige casilla (1-9): ...')+NOTE('La función devuelve al otro jugador, pero si no guardas el resultado en <code>turno_actual</code>, nada cambia.')}}
+]);
+ExSel('er','Pulsa aquí para ver este error','errores');
+
+/* ===== Slide 11: ¿qué imprime? ===== */
+(function(){
+  var Q=[
+    {code:'minas = [2, 6]\ntablero = [".", ".", "?", ".", ".", ".", "?", ".", "."]\nprint(tablero.count("?") > len(minas))',
+     o:['False','True','2','Error'],a:0,
+     e:'Quedan 2 casillas cubiertas y hay 2 minas: 2 > 2 es False. Solo quedan las minas, así que ya no hay seguras.'},
+    {code:'def validar_jugada(pos, tablero):\n    if pos < 0 or pos > 8:\n        return False\n    if tablero[pos] != "?":\n        return False\n    return True\n\ntablero = ["?"] * 9\npos = int("0") - 1\nprint(validar_jugada(pos, tablero))',
+     o:['False','True','-1','Error'],a:0,
+     e:'int("0") - 1 vale -1. Como -1 < 0, la función retorna False antes de mirar el tablero.'},
+    {code:'minas = [2, 6]\nfor pos in [0, 6, 4]:\n    print(pos in minas)',
+     o:['False, True, False','True, True, True','False, False, False','Error'],a:0,
+     e:'0 no está en minas (False), 6 sí (True), 4 no (False). Se imprime una línea por cada vuelta.'},
+    {code:'jugador = {"nombre": "Ana", "puntos": 0, "movimientos": []}\nfor pos in [4, 0]:\n    jugador["movimientos"].append(pos)\n    jugador["puntos"] += 1\nprint(jugador["movimientos"], jugador["puntos"])',
+     o:['[4, 0] 2','[0, 4] 2','[4, 0] 0','Error'],a:0,
+     e:'append agrega al final: primero 4, luego 0, y queda [4, 0]. Los puntos suben dos veces, de 0 a 2.'},
+    {code:'j1 = {"nombre": "Ana"}\nj2 = {"nombre": "Luis"}\nturno = j1\nfor _ in range(3):\n    if turno == j1:\n        turno = j2\n    else:\n        turno = j1\nprint(turno["nombre"])',
+     o:['Luis','Ana','None','Error'],a:0,
+     e:'El turno cambia 3 veces: Ana, Luis, Ana, Luis. Después de un número impar de cambios queda Luis.'},
+    {code:'try:\n    pos = int("a") - 1\n    print("Todo bien")\nexcept ValueError:\n    print("Debes escribir un número")\nprint("Fin")',
+     o:['Debes escribir un número, Fin','Todo bien, Fin','El programa se detiene con error','Fin'],a:0,
+     e:'int("a") lanza ValueError, Python salta al except e imprime el aviso. El programa no se rompe y continúa con "Fin".'}
+  ];
+  var last=-1,idx=-1;
+  var P=Pg('#qqCard',{total:Q.length,what:'ejercicios',steps:[['Ver código','Pulsa aquí para comenzar','#qqNew'],['Elegir salida','Elige qué imprime el código','#qqOpts']]});
+  $('#qqNew').onclick=function(){
+    idx=P.pick(last,Q.length);last=idx;
+    var q=Q[idx];
+    $('#qqCode').innerHTML=PY(q.code);
+    var o=$('#qqOpts');o.innerHTML='';
+    q.o.forEach(function(t,i){var b=document.createElement('button');b.className='chip';b.textContent=t;b.setAttribute('data-k',i);o.appendChild(b)});
+    $('#qqFb').className='fb2';$('#qqFb').innerHTML='¿Qué imprime en la consola?';P.guide(2);
+  };
+  $('#qqOpts').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.chip'):null;if(!b||idx<0)return;
+    var ok=+b.getAttribute('data-k')===Q[idx].a,fb=$('#qqFb');
+    fb.className='fb2 '+(ok?'ok':'no');
+    if(ok){fb.innerHTML='✅ ¡Correcto! '+Q[idx].e;P.res(true,idx);P.guide(1,'Pulsa para otro ejercicio')}
+    else{fb.innerHTML='❌ No exactamente. Traza el código paso a paso y vuelve a intentarlo.';P.res(false,idx)}
+  });
+})();
+
+/* ===== Slide 12: código completo ===== */
+(function(){
+  $('#cdCode').innerHTML=PY(FULL,'tall');
+  var btn=$('#copyBtn');
+  btn.onclick=function(){
+    function ok(){btn.textContent='✅ Copiado'}
+    function fallback(){var ta=document.createElement('textarea');ta.value=FULL;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){btn.textContent='Selecciona el código y copia con Ctrl+C'}document.body.removeChild(ta)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(FULL).then(ok,fallback)}else{fallback()}
+  };
+})();
+
+/* ===== Slide 13: taller (pistas) ===== */
+$('#ans1').innerHTML='<p style="margin:2px 0">Cambia el número en la llamada y el mensaje:</p>'+PY(String.raw`minas = colocar_minas(3)
+print("Hay 3 minas escondidas. ¡No las pises!")`)+NOTE('<code>quedan_seguras</code> compara con <code>len(minas)</code>, así que sigue funcionando sin tocarla. Ahora hay 6 casillas seguras.');
+$('#ans2').innerHTML=PY(String.raw`def mostrar_resumen(jugador):
+    jugadas = len(jugador["movimientos"])
+    print(f"{jugador['nombre']}: {jugador['puntos']} puntos en {jugadas} jugadas")
+
+# al final de jugar_caza_minas():
+mostrar_resumen(jugador1)
+mostrar_resumen(jugador2)`);
+$('#ans3').innerHTML=PY(String.raw`def minas_en_fila(pos, minas):
+    fila = pos // 3
+    total = 0
+    for m in minas:
+        if m // 3 == fila:
+            total += 1
+    return total
+
+# en el bucle, después de mostrar el tablero y de revisar la mina:
+print("Pista: hay", minas_en_fila(pos, minas), "mina(s) en esta fila")`)+NOTE('Con minas en [2, 6] y pos = 4, la fila es 1 y no hay minas en ella: la pista dice 0.');
+$('#ans4').innerHTML=PY(String.raw`if __name__ == "__main__":
+    while True:
+        jugar_caza_minas()
+        otra = input("¿Jugar otra vez? (s/n): ")
+        if otra != "s":
+            break`)+NOTE('Cada llamada a <code>jugar_caza_minas()</code> crea un tablero y unas minas nuevas, porque se crean dentro de la función.');
+
+/* ===== Quiz ===== */
+(function(){
+  var Q=[
+    {q:'¿Por qué el programa resta 1 a lo que escribe el jugador?',
+     o:['Porque el jugador cuenta de 1 a 9 y los índices de la lista van de 0 a 8','Porque Python no acepta el número 9','Para que el juego sea más difícil','Para convertir el texto en número'],a:0,
+     e:'El jugador piensa en casillas 1 a 9, pero la lista usa índices 0 a 8.'},
+    {q:'¿Qué hace random.sample(range(9), 2)?',
+     o:['Elige 2 posiciones distintas al azar entre 0 y 8','Devuelve los números 0 y 1','Mezcla el tablero','Elige 2 números que pueden repetirse'],a:0,
+     e:'sample elige sin repetir, justo lo que se necesita para ubicar minas en casillas distintas.'},
+    {q:'¿Qué devuelve la expresión pos in minas?',
+     o:['True o False','La posición de la mina','Una lista','Un número'],a:0,
+     e:'El operador in responde si el valor está en la lista: True o False.'},
+    {q:'¿Qué hace jugador["movimientos"].append(pos)?',
+     o:['Agrega pos al final de la lista de movimientos','Reemplaza la lista por pos','Borra pos de la lista','Cuenta cuántos movimientos hay'],a:0,
+     e:'append agrega un elemento al final de una lista; la lista vive dentro del diccionario del jugador.'},
+    {q:'¿Qué devuelve tablero.count("?")?',
+     o:['Cuántas casillas siguen cubiertas','La posición de la primera "?"','La lista sin "?"','True si hay "?"'],a:0,
+     e:'count cuenta cuántas veces aparece un valor en la lista.'},
+    {q:'¿Con qué sentencia se sale de un while True?',
+     o:['break','stop','exit()','return True'],a:0,
+     e:'break termina el bucle más cercano. (return también saldría, pero de toda la función.)'},
+    {q:'Si a validar_jugada se le olvida el return True final, ¿qué devuelve cuando la jugada es válida?',
+     o:['None','True','False','Un error'],a:0,
+     e:'Una función sin return en ese camino devuelve None, que se comporta como falso en un if.'},
+    {q:'¿Para qué sirve try / except ValueError en pedir_jugada?',
+     o:['Para que el programa no se rompa si el usuario escribe algo que no es un número','Para validar el rango de la casilla','Para repetir el turno','Para convertir texto en lista'],a:0,
+     e:'int("x") lanza ValueError; el except lo atrapa y permite mostrar un aviso y volver a preguntar.'},
+    {q:'¿Cuál es una ventaja de dividir el programa en funciones?',
+     o:['Cada parte se puede escribir y probar por separado','El programa corre más rápido','No hace falta usar variables','Se evitan los errores de sintaxis'],a:0,
+     e:'Funciones pequeñas con un solo trabajo son más fáciles de entender, probar y corregir.'},
+    {q:'¿Qué equivale a jugador["puntos"] += 1?',
+     o:['jugador["puntos"] = jugador["puntos"] + 1','jugador["puntos"] = 1','jugador["puntos"] == 1','jugador.puntos + 1'],a:0,
+     e:'+= suma y vuelve a guardar en el mismo lugar.'}
+  ];
+  var score=0,done=0;
+  function build(){
+    var box=$('#quizBox');box.innerHTML='';score=0;done=0;
+    $('#quizRes').style.display='none';
+    Q.forEach(function(q,qi){
+      var d=document.createElement('div');d.className='card q';
+      d.innerHTML='<b>'+(qi+1)+'. '+esc(q.q)+'</b><div class="opts"></div><div class="fb"></div>';
+      var o=$('.opts',d),answered=false;
+      /* las opciones se barajan para que la correcta no quede siempre primera */
+      var order=q.o.map(function(t,i){return i}).sort(function(){return Math.random()-.5});
+      order.forEach(function(oi){
+        var b=document.createElement('button');b.className='opt';b.textContent=q.o[oi];b.setAttribute('data-o',oi);
+        b.onclick=function(){
+          if(answered)return;answered=true;done++;
+          var nx=box.children[done];if(nx){nx.style.display='';try{nx.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+          var ok=oi===q.a;if(ok)score++;
+          b.classList.add(ok?'ok':'no');
+          if(!ok){$$('.opt',o).forEach(function(x){if(+x.getAttribute('data-o')===q.a)x.classList.add('ok')})}
+          $('.fb',d).innerHTML=(ok?'✅ ¡Correcto! ':'❌ No. ')+q.e;
+          if(done===Q.length){var r=$('#quizRes');r.style.display='block';r.innerHTML='<h3 style="margin:0">Resultado: '+score+' / '+Q.length+(score>=9?' 🎉':'')+'</h3><p>'+(score>=8?'¡Excelente! Ya piensas como programador.':'Repasa las diapositivas y vuelve a intentarlo.')+'</p>'}
+        };
+        o.appendChild(b);
+      });
+      box.appendChild(d);if(qi>0)d.style.display='none';
+    });
+  }
+  $('#quizReset').onclick=build;build();
+})();
+
+/* --- inicio --- */
+var start=parseInt((location.hash||'').replace('#',''),10);
+buildUnits();
+show(isNaN(start)?0:start-1,isNaN(start)?'fwd':'all');
+if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches){document.documentElement.dataset.theme='light'}
+})();
+</script>
+</body>
+</html>

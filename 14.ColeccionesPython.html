@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python: Listas y Diccionarios</title>
+<style>
+:root{
+  --bg:#0f1226;--panel:#181c3a;--panel2:#20254a;--text:#eef0ff;--muted:#a9aed6;--border:#2d3366;
+  --accent:#7c6cff;--accent2:#22d3ee;--good:#34d399;--bad:#f87171;--ink:#10122a;
+  --l7:#a78bfa;--l6:#38bdf8;--l5:#fb923c;--l4:#4ade80;--l3:#f472b6;--l2:#facc15;--l1:#2dd4bf;
+}
+[data-theme="light"]{
+  --bg:#f4f5ff;--panel:#ffffff;--panel2:#ebedff;--text:#1c2040;--muted:#555b8a;--border:#d3d8f4;
+  --accent:#5b49e6;--accent2:#0891b2;--good:#047857;--bad:#dc2626;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.topbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.2px}
+.brand span{color:var(--accent2)}
+#title{color:var(--muted);font-size:.9rem;flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:.85rem}
+.tbtn:hover{border-color:var(--accent)}
+.progress{height:4px;background:var(--panel2)}
+#bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+#stage{flex:1;overflow:auto;padding:22px 18px 30px}
+.slide{display:none;max-width:1100px;margin:0 auto}
+.slide.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.all .slide{display:block;margin-bottom:46px;padding-bottom:30px;border-bottom:1px dashed var(--border)}
+h1{font-size:2.3rem;margin:.2em 0}
+h2{font-size:1.7rem;margin:0 0 .3em}
+h3{margin:.2em 0 .4em}
+.lead{color:var(--muted);font-size:1.05rem;max-width:780px;margin-bottom:12px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+.card h3{margin-top:0}
+.tip{border-left:4px solid var(--accent2);background:var(--panel2);padding:10px 14px;border-radius:8px;margin:14px 0}
+.tip.warn{border-color:var(--l5)}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:600}
+.btn:hover{filter:brightness(1.1)}
+.btn.sec{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.btn:disabled{opacity:.4;cursor:default}
+.chip{background:var(--panel2);border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:.85rem}
+.chip:hover{border-color:var(--accent)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.c7{background:var(--l7)}.c6{background:var(--l6)}.c5{background:var(--l5)}.c4{background:var(--l4)}.c3{background:var(--l3)}.c2{background:var(--l2)}.c1{background:var(--l1)}
+.c7,.c6,.c5,.c4,.c3,.c2,.c1{color:var(--ink)}
+.cover{text-align:center;padding:40px 10px}
+.cover h1{font-size:2.8rem}
+.cover .stack{display:inline-flex;flex-direction:column;gap:6px;margin:24px 0;width:min(400px,90%)}
+.cover .stack div{padding:8px;border-radius:10px;font-weight:700;animation:pop .6s both}
+@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+.rt{font-size:.9rem}
+.rt td,.rt th{padding:6px 9px}
+.rt td.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.gd{position:relative}
+.gd::after{content:attr(data-gd);position:absolute;left:4px;bottom:calc(100% + 11px);background:var(--accent);color:#fff;font-size:.8rem;font-weight:700;line-height:1.3;padding:5px 11px;border-radius:8px;white-space:nowrap;z-index:6;pointer-events:none;animation:gdb 1.3s ease-in-out infinite;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.gd::before{content:"";position:absolute;left:22px;bottom:calc(100% + 5px);border:6px solid transparent;border-top-color:var(--accent);border-bottom:0;z-index:6;pointer-events:none;animation:gdb 1.3s ease-in-out infinite}
+.gd:not(.btn){outline:2px dashed var(--accent2);outline-offset:4px;border-radius:10px}
+.btn.gd{outline:2px solid var(--accent2);outline-offset:3px}
+@keyframes gdb{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.prac>.row,.prac>.chips{margin-top:26px}
+.pgl{margin-bottom:18px}
+.pgt{font-size:.88rem}
+.pgbar{height:7px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);margin:5px 0 8px;overflow:hidden}
+.pgbar i{display:block;height:100%;background:var(--accent2);transition:width .3s}
+.pgs{display:flex;flex-wrap:wrap;gap:6px;font-size:.76rem}
+.pgst{padding:2px 9px;border-radius:99px;border:1px solid var(--border);color:var(--muted)}
+.pgst.ok{border-color:var(--good);color:var(--good)}
+.pgst.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.card.alldone{border-color:var(--good);box-shadow:0 0 0 2px rgba(52,211,153,.35)}
+.card.alldone .pgbar i{background:var(--good)}
+.pgdone{margin-top:4px;padding:9px 12px;border-radius:8px;background:rgba(52,211,153,.18);border-left:4px solid var(--good);font-weight:700}
+.q{margin-bottom:14px}
+.q .opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.opt{text-align:left;background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:8px 12px}
+.opt:hover{border-color:var(--accent)}
+.opt.ok{background:rgba(52,211,153,.25);border-color:var(--good)}
+.opt.no{background:rgba(248,113,113,.25);border-color:var(--bad)}
+.fb{margin-top:6px;font-size:.9rem}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:8px;background:var(--panel);border-top:1px solid var(--border)}
+#counter{min-width:70px;text-align:center;color:var(--muted);white-space:nowrap}
+.nav .btn{white-space:nowrap}
+#dots{display:flex;gap:6px;align-items:center;min-width:30px;flex-wrap:wrap;justify-content:center;max-width:220px}
+#dots i{width:9px;height:9px;border-radius:50%;background:var(--border);display:block;transition:.25s}
+#dots i.on{background:var(--accent2);transform:scale(1.15)}
+#index{position:fixed;inset:0;background:rgba(5,6,20,.8);display:none;align-items:center;justify-content:center;z-index:10;padding:20px}
+#index.open{display:flex}
+#index .box{background:var(--panel);border:1px solid var(--border);border-radius:14px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:16px}
+#index button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--border);padding:8px 4px}
+#index button:hover{color:var(--accent2)}
+.rv{transition:opacity .5s ease,transform .5s ease}
+body:not(.all) .slide .rv:not(.in){opacity:0;transform:translateY(16px);visibility:hidden;pointer-events:none}
+.fb2{margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--panel2);border-left:4px solid var(--accent2);min-height:44px}
+.fb2.ok{border-color:var(--good)}.fb2.no{border-color:var(--bad)}
+.tname{font-weight:800;margin:10px 0 4px}
+.code{font:600 .88rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:6px 0;overflow-x:auto;white-space:pre;color:var(--text)}
+.kw{color:var(--l6);font-weight:800}
+.fn{color:var(--l5);font-weight:800}
+.sv{color:var(--good)}
+.nu{color:var(--l2)}
+.cm{color:var(--muted);font-style:italic}
+.sqlerr{border-left:4px solid var(--bad);background:rgba(248,113,113,.14);padding:9px 13px;border-radius:8px;margin:8px 0}
+.sqlok{border-left:4px solid var(--good);background:rgba(52,211,153,.14);padding:9px 13px;border-radius:8px;margin:8px 0}
+.out{font:600 .88rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0a0d1f;border:1px solid var(--border);border-radius:0 0 10px 10px;padding:8px 14px;margin:0;white-space:pre;color:#e2e8f0;border-top:none}
+[data-theme="light"] .out{background:#1e293b;color:#e2e8f0}
+.code+.out{margin-top:-7px}
+.out-label{font-size:.75rem;color:var(--muted);margin:6px 0 0}
+.card ul{margin:.3em 0 0;padding-left:1.15em}
+.card li{margin:4px 0}
+.formula{font:700 1.1rem ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel2);border-radius:10px;padding:8px 12px;margin:8px 0;text-align:center}
+.ans{display:none;margin-top:8px;border-left:4px solid var(--good);background:var(--panel2);padding:8px 12px;border-radius:8px;font-size:.92rem}
+.ans.show{display:block}
+@media print{.topbar,.progress,.nav,#index{display:none!important}body{display:block;height:auto}#stage{overflow:visible}.slide{display:block!important;page-break-after:always;animation:none}.rv{opacity:1!important;transform:none!important;visibility:visible!important}}
+@media(max-width:520px){.nav{gap:6px;padding:8px 6px}.nav .btn{padding:8px 10px;font-size:.9rem}#counter{min-width:48px}#dots{max-width:90px}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Programación Básica <span>· Listas y Diccionarios</span></div>
+  <div id="title"></div>
+  <button class="tbtn" id="btnIndex" title="I">Índice</button>
+  <button class="tbtn" id="btnRev">Revelar todo</button>
+  <button class="tbtn" id="btnAll">Ver todas</button>
+  <button class="tbtn" id="btnTheme">Tema ☀/🌙</button>
+</div>
+<div class="progress"><div id="bar"></div></div>
+<main id="stage">
+
+<!-- 1 PORTADA -->
+<section class="slide cover" data-title="Portada" data-rv='[]'>
+  <h1>📋 Listas y Diccionarios</h1>
+  <p class="lead" style="max-width:600px;margin:0 auto 10px">Las dos colecciones más usadas en Python. Aprenderás a crearlas, recorrerlas, modificarlas y elegir cuándo usar cada una.</p>
+  <div class="stack">
+    <div class="c6" style="animation-delay:.1s">1 · ¿Qué es una lista?</div>
+    <div class="c5" style="animation-delay:.2s">2 · Acceso e índices</div>
+    <div class="c4" style="animation-delay:.3s">3 · Métodos de lista</div>
+    <div class="c7" style="animation-delay:.4s">4 · Comprensión de listas</div>
+    <div class="c3" style="animation-delay:.5s">5 · Diccionarios</div>
+    <div class="c2" style="animation-delay:.6s">6 · Métodos de diccionario</div>
+    <div class="c1" style="animation-delay:.7s">7 · Recorrer colecciones</div>
+    <div class="c6" style="animation-delay:.8s">8 · ¿Qué imprime? + Quiz</div>
+  </div>
+  <p class="muted">Avanza con → o barra espaciadora · retrocede con ← · pulsa I para el índice.</p>
+</section>
+
+<!-- 2 QUÉ ES UNA LISTA -->
+<section class="slide" data-title="¿Qué es una lista?" data-rv='[".lead",".grid.g3 > .card:nth-child(1)",".grid.g3 > .card:nth-child(2)",".grid.g3 > .card:nth-child(3)",".grid.g3 > .card:nth-child(4)","#listEx",".tip"]'>
+  <h2>¿Qué es una lista?</h2>
+  <p class="lead">Una lista es una <b>secuencia ordenada y mutable</b> de elementos. Se define con corchetes <code>[ ]</code> y puede mezclar cualquier tipo de dato.</p>
+  <div class="grid g3">
+    <div class="card"><h3>📋 Ordenada</h3>Cada elemento tiene una posición fija que comienza en cero. El orden se conserva.</div>
+    <div class="card"><h3>✏️ Mutable</h3>Se puede modificar después de crearla: agregar, quitar o cambiar elementos.</div>
+    <div class="card"><h3>🔄 Duplicados OK</h3>Puede tener el mismo valor más de una vez. No hay restricción.</div>
+    <div class="card"><h3>🧩 Tipos mixtos</h3>Puede combinar enteros, cadenas, booleanos e incluso otras listas.</div>
+  </div>
+  <div id="listEx" style="margin-top:14px"></div>
+  <div class="tip">Una lista vacía se crea con <code>[]</code> o con <code>list()</code>. Luego puedes ir agregando elementos con <code>append()</code>.</div>
+</section>
+
+<!-- 3 ACCESO E ÍNDICES -->
+<section class="slide" data-title="Acceso por índice" data-rv='[".lead","#acCard",".tip"]'>
+  <h2>Acceso por índice</h2>
+  <p class="lead">Cada posición tiene un índice. Los positivos van de izquierda a derecha (desde 0); los negativos, de derecha a izquierda (desde -1). Elige cómo quieres acceder.</p>
+  <div class="card" id="acCard">
+    <div class="chips" id="acOpts"></div>
+    <div id="acOut"></div>
+  </div>
+  <div class="tip">El índice 0 es siempre el primer elemento. <code>lista[-1]</code> es siempre el último, sin importar cuántos elementos haya.</div>
+</section>
+
+<!-- 4 MÉTODOS DE LISTA -->
+<section class="slide" data-title="Métodos de lista" data-rv='[".lead","#liCard",".tip"]'>
+  <h2>Métodos de lista</h2>
+  <p class="lead">Las listas tienen métodos que las modifican en el lugar (in-place) o devuelven información. Elige un método para ver qué hace.</p>
+  <div class="card" id="liCard">
+    <div class="chips" id="liOpts"></div>
+    <div id="liOut"></div>
+  </div>
+  <div class="tip warn">Los métodos que modifican la lista (append, sort, reverse…) devuelven <code>None</code>, no la lista. ¡No hagas <code>lista = lista.sort()</code>!</div>
+</section>
+
+<!-- 5 COMPRENSIÓN DE LISTAS -->
+<section class="slide" data-title="Comprensión de listas" data-rv='[".lead",".card:nth-of-type(1)",".card:nth-of-type(2)",".tip"]'>
+  <h2>Comprensión de listas</h2>
+  <p class="lead">Una forma concisa de crear listas a partir de una secuencia existente, con o sin filtro. Es el idioma Python más elegante para este patrón.</p>
+  <div class="card" style="margin-bottom:12px">
+    <div class="formula">[<span style="color:var(--l5)">expresión</span> for <span style="color:var(--l6)">variable</span> in <span style="color:var(--l4)">iterable</span>]</div>
+    <div class="formula">[<span style="color:var(--l5)">expresión</span> for <span style="color:var(--l6)">variable</span> in <span style="color:var(--l4)">iterable</span> if <span style="color:var(--l3)">condición</span>]</div>
+  </div>
+  <div class="card" id="compCard">
+    <div class="chips" id="compOpts"></div>
+    <div id="compOut"></div>
+  </div>
+  <div class="tip">La comprensión equivale a un bucle <code>for</code> + <code>append()</code>, pero en una sola línea. Es más legible y eficiente.</div>
+</section>
+
+<!-- 6 QUÉ ES UN DICCIONARIO -->
+<section class="slide" data-title="¿Qué es un diccionario?" data-rv='[".lead",".grid.g2 > .card:nth-child(1)",".grid.g2 > .card:nth-child(2)",".grid.g2 > .card:nth-child(3)",".grid.g2 > .card:nth-child(4)","#dictEx",".tip"]'>
+  <h2>¿Qué es un diccionario?</h2>
+  <p class="lead">Un diccionario almacena pares <b>clave: valor</b>. Se define con llaves <code>{ }</code>. Las claves deben ser únicas e inmutables (cadenas, números o tuplas).</p>
+  <div class="grid g2">
+    <div class="card"><h3>🔑 Clave única</h3>No pueden existir dos entradas con la misma clave. Si repites, el último valor gana.</div>
+    <div class="card"><h3>⚡ Acceso rápido</h3>Se accede por clave, no por posición numérica: <code>d["nombre"]</code>.</div>
+    <div class="card"><h3>✏️ Mutable</h3>Se pueden agregar, cambiar o eliminar pares clave-valor en cualquier momento.</div>
+    <div class="card"><h3>📐 Ordenado (3.7+)</h3>Desde Python 3.7, los diccionarios conservan el orden de inserción.</div>
+  </div>
+  <div id="dictEx" style="margin-top:14px"></div>
+  <div class="tip">Las claves pueden ser cadenas, números o tuplas (inmutables). Los valores pueden ser cualquier cosa, incluso listas u otros diccionarios.</div>
+</section>
+
+<!-- 7 ACCEDER Y MODIFICAR DICCIONARIO -->
+<section class="slide" data-title="Acceder y modificar" data-rv='[".lead","#diCard",".tip"]'>
+  <h2>Acceder y modificar diccionarios</h2>
+  <p class="lead">Operaciones básicas para leer y cambiar el contenido. Elige una para ver el código y la salida.</p>
+  <div class="card" id="diCard">
+    <div class="chips" id="diOpts"></div>
+    <div id="diOut"></div>
+  </div>
+  <div class="tip">Usa siempre <code>.get()</code> cuando no estés seguro de que la clave existe: evitas el <code>KeyError</code>.</div>
+</section>
+
+<!-- 8 MÉTODOS DE DICCIONARIO -->
+<section class="slide" data-title="Métodos de diccionario" data-rv='[".lead","#dmCard",".tip"]'>
+  <h2>Métodos de diccionario</h2>
+  <p class="lead">Los métodos más útiles para inspeccionar y actualizar diccionarios. Elige uno para ver cómo funciona.</p>
+  <div class="card" id="dmCard">
+    <div class="chips" id="dmOpts"></div>
+    <div id="dmOut"></div>
+  </div>
+  <div class="tip"><code>.items()</code> es especialmente útil al recorrer un diccionario: devuelve pares (clave, valor) directamente.</div>
+</section>
+
+<!-- 9 RECORRER COLECCIONES -->
+<section class="slide" data-title="Recorrer colecciones" data-rv='[".lead","#reCard",".tip"]'>
+  <h2>Recorrer colecciones</h2>
+  <p class="lead">Diferentes formas de iterar sobre listas y diccionarios con el bucle <code>for</code>. Elige un patrón.</p>
+  <div class="card" id="reCard">
+    <div class="chips" id="reOpts"></div>
+    <div id="reOut"></div>
+  </div>
+  <div class="tip"><code>enumerate()</code> es muy práctico cuando necesitas el índice Y el valor al mismo tiempo, sin usar <code>range(len(lista))</code>.</div>
+</section>
+
+<!-- 10 ¿QUÉ IMPRIME? -->
+<section class="slide" data-title="¿Qué imprime?" data-rv='[".lead","#trCard"]'>
+  <h2>¿Qué imprime? — Traza el código</h2>
+  <p class="lead">Lee el código y predice la salida antes de responder. Verás la retroalimentación de inmediato.</p>
+  <div class="card" id="trCard">
+    <div class="row"><button class="btn" id="trNew">Nuevo código →</button></div>
+    <div id="trSql" style="margin-top:8px"><p class="muted">Pulsa "Nuevo código" para comenzar.</p></div>
+    <div class="chips" id="trOpts"></div>
+    <div class="fb2" id="trFb">Aquí verás la retroalimentación.</div>
+  </div>
+</section>
+
+<!-- 11 TALLER EN CLASE -->
+<section class="slide" data-title="Taller en clase" data-rv='[".lead","#tw1","#tw2","#tw3","#tw4","#tw5",".tip"]'>
+  <h2>Taller en clase 💻</h2>
+  <p class="lead">Escribe y ejecuta estos programas en Python. Verifica la salida en cada caso. Puedes usar Google Colab, el IDLE de Python o VS Code.</p>
+  <div class="card" id="tw1">
+    <h3>🧪 Ejercicio 1 — Mi lista de favoritos</h3>
+    <p>Crea una lista con 5 películas o series favoritas. Luego:</p>
+    <ul><li>Imprime el primer y el último elemento.</li><li>Agrega una más con <code>append()</code>.</li><li>Ordena la lista e imprímela.</li></ul>
+    <button class="tbtn" data-ans="ans1" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans1"><code>peliculas = ["Inception", "Matrix", ...]<br>print(peliculas[0], peliculas[-1])<br>peliculas.append("Interstellar")<br>peliculas.sort()<br>print(peliculas)</code></div>
+  </div>
+  <div class="card" id="tw2">
+    <h3>🧪 Ejercicio 2 — Diccionario de estudiante</h3>
+    <p>Crea un diccionario con las claves <code>nombre</code>, <code>código</code> y <code>promedio</code>. Luego:</p>
+    <ul><li>Imprime el nombre y el promedio.</li><li>Agrega la clave <code>ciudad</code>.</li><li>Recorre el diccionario con <code>.items()</code> e imprime cada par.</li></ul>
+    <button class="tbtn" data-ans="ans2" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans2"><code>est = {"nombre": "Ana", "código": "12345", "promedio": 4.2}<br>print(est["nombre"], est["promedio"])<br>est["ciudad"] = "Bogotá"<br>for k, v in est.items(): print(k, "→", v)</code></div>
+  </div>
+  <div class="card" id="tw3">
+    <h3>🧪 Ejercicio 3 — Comprensión</h3>
+    <p>Usando comprensión de listas, crea en <b>una sola línea</b>:</p>
+    <ul><li>Los cuadrados de los números del 1 al 10.</li><li>Solo los números impares del 1 al 20.</li></ul>
+    <p>Imprime ambas listas.</p>
+    <button class="tbtn" data-ans="ans3" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans3"><code>cuadrados = [n*n for n in range(1, 11)]<br>impares = [n for n in range(1, 21) if n % 2 != 0]<br>print(cuadrados)<br>print(impares)</code></div>
+  </div>
+  <div class="card" id="tw4">
+    <h3>🧪 Ejercicio 4 — Conteo y búsqueda</h3>
+    <p>Dada la lista: <code>letras = ['a','b','a','c','b','a','d']</code></p>
+    <ul><li>¿Cuántas veces aparece <code>'a'</code>? (usa <code>count()</code>)</li><li>¿En qué posición está la primera <code>'c'</code>? (usa <code>index()</code>)</li><li>Elimina duplicados convirtiéndola a <code>set</code> y de vuelta a <code>list</code>.</li></ul>
+    <button class="tbtn" data-ans="ans4" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans4"><code>letras = ['a','b','a','c','b','a','d']<br>print(letras.count('a'))<br>print(letras.index('c'))<br>sin_duplicados = list(set(letras))<br>print(sin_duplicados)</code><br><span class="muted">Salida: 3, 3 y una lista con a, b, c, d (el orden de un set puede variar).</span></div>
+  </div>
+  <div class="card" id="tw5">
+    <h3>🧪 Ejercicio 5 — Notas por materia</h3>
+    <p>Crea un diccionario donde las claves sean 3 materias y los valores, listas de notas. Luego:</p>
+    <ul><li>Calcula el promedio de cada materia.</li><li>Imprime qué materia tiene el promedio más alto.</li></ul>
+    <button class="tbtn" data-ans="ans5" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans5"><code>notas = {"Cálculo": [3.5, 4.0, 3.8], "Física": [4.2, 4.5], "Prog": [4.8, 5.0]}<br>for m, ns in notas.items(): print(m, sum(ns)/len(ns))</code></div>
+  </div>
+  <div class="tip">Si algo no funciona, lee el mensaje de error: te dice exactamente qué línea falló y por qué. Los errores son parte del aprendizaje. 🐛</div>
+</section>
+
+<!-- 12 QUIZ -->
+<section class="slide" data-title="Quiz" data-rv='[".lead","#quizBox"]'>
+  <h2>Quiz — ¿Qué tanto aprendiste?</h2>
+  <p class="lead">Responde las preguntas; verás la retroalimentación de inmediato. Aparecen una a una.</p>
+  <div id="quizBox"></div>
+  <div class="card" id="quizRes" style="display:none;margin-top:12px"></div>
+  <button class="btn sec" id="quizReset" style="margin-top:10px">Reiniciar quiz</button>
+</section>
+
+<!-- 13 RESUMEN -->
+<section class="slide" data-title="Resumen" data-rv='[".grid > .card","#sumTbl"]'>
+  <h2>Resumen para llevar 📌</h2>
+  <div class="grid g3">
+    <div class="card"><h3>📋 Lista</h3>Ordenada, mutable, acepta duplicados. Se crea con <code>[]</code>. Acceso por índice (empieza en 0).</div>
+    <div class="card"><h3>🔑 Diccionario</h3>Pares clave→valor. Se crea con <code>{}</code>. Acceso por clave (no por posición).</div>
+    <div class="card"><h3>➕ Agregar</h3>Lista: <code>append(x)</code>. Dict: <code>d["clave"] = valor</code>.</div>
+    <div class="card"><h3>➖ Eliminar</h3>Lista: <code>remove(x)</code> / <code>pop(i)</code>. Dict: <code>del d["c"]</code> / <code>d.pop("c")</code>.</div>
+    <div class="card"><h3>🔁 Recorrer</h3>Lista: <code>for x in lista</code> o <code>enumerate()</code>. Dict: <code>for k, v in d.items()</code>.</div>
+    <div class="card"><h3>⚡ Comprensión</h3><code>[expr for x in iter if cond]</code> — una lista de forma concisa y elegante.</div>
+  </div>
+  <table id="sumTbl" class="rt" style="margin-top:16px">
+    <tr><th>Operación</th><th>Lista</th><th>Diccionario</th></tr>
+    <tr><td>Crear</td><td class="m">lista = [1, 2, 3]</td><td class="m">d = {"a": 1}</td></tr>
+    <tr><td>Acceder</td><td class="m">lista[0]  lista[-1]</td><td class="m">d["a"]  d.get("b", 0)</td></tr>
+    <tr><td>Agregar</td><td class="m">lista.append(x)</td><td class="m">d["nueva"] = x</td></tr>
+    <tr><td>Eliminar</td><td class="m">lista.remove(x) / pop(i)</td><td class="m">del d["c"] / d.pop("c")</td></tr>
+    <tr><td>Recorrer</td><td class="m">for x in lista</td><td class="m">for k, v in d.items()</td></tr>
+    <tr><td>Tamaño</td><td class="m">len(lista)</td><td class="m">len(d)</td></tr>
+  </table>
+</section>
+
+</main>
+<div class="nav">
+  <button class="btn sec" id="prev">← Anterior</button>
+  <div id="counter"></div><div id="dots"></div>
+  <button class="btn" id="next">Siguiente →</button>
+</div>
+<div id="index"><div class="box"><h3 style="margin-top:0">Índice de diapositivas</h3><div id="indexList"></div></div></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+/* --- navegación y revelado progresivo --- */
+var slides=$$('.slide'),cur=0,units=[],step=[];
+function earliest(u){return u.reduce(function(a,b){return (a.compareDocumentPosition(b)&4)?a:b})}
+function buildUnits(){
+  slides.forEach(function(s,i){
+    var cfg=[];try{cfg=JSON.parse(s.getAttribute('data-rv')||'[]')}catch(e){cfg=[]}
+    var seen=[],list=[];
+    cfg.forEach(function(item){
+      var grouped=Array.isArray(item),sels=grouped?item:[item],els=[];
+      sels.forEach(function(sel){$$(sel,s).forEach(function(e){if(seen.indexOf(e)<0){seen.push(e);els.push(e)}})});
+      if(!els.length)return;
+      if(grouped){list.push(els)}else{els.forEach(function(e){list.push([e])})}
+    });
+    list.sort(function(a,b){return (earliest(a).compareDocumentPosition(earliest(b))&4)?-1:1});
+    units[i]=list;step[i]=0;
+    list.forEach(function(u){u.forEach(function(e){e.classList.add('rv')})});
+  });
+}
+function fire(e){try{e.dispatchEvent(new CustomEvent('rvshow'))}catch(x){}}
+function paintDots(){
+  var d=$('#dots');d.innerHTML='';
+  for(var k=0;k<units[cur].length;k++){var i=document.createElement('i');if(k<step[cur])i.className='on';d.appendChild(i)}
+}
+function updateUI(){
+  var len=units[cur].length;
+  $('#counter').textContent=(cur+1)+' / '+slides.length;
+  $('#bar').style.width=((cur+(len?step[cur]/len:1))/slides.length*100)+'%';
+  $('#title').textContent=slides[cur].dataset.title||'';
+  paintDots();
+  $('#prev').disabled=(cur===0&&step[cur]<=1);
+  $('#next').disabled=(cur===slides.length-1&&step[cur]>=len);
+}
+function apply(i){units[i].forEach(function(u,k){u.forEach(function(e){e.classList.toggle('in',k<step[i])})})}
+function setStep(i,n){
+  var old=step[i],len=units[i].length;
+  step[i]=Math.max(0,Math.min(len,n));apply(i);
+  for(var k=old;k<step[i];k++){units[i][k].forEach(fire)}
+  if(step[i]>old){try{units[i][step[i]-1][0].scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+  updateUI();
+}
+function show(i,mode){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach(function(s,k){s.classList.toggle('active',k===cur)});
+  $('#stage').scrollTop=0;
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+  var len=units[cur].length;
+  if(mode==='all'){step[cur]=len;apply(cur);updateUI()}
+  else{step[cur]=0;apply(cur);setStep(cur,Math.min(1,len))}
+}
+function next(){
+  if(step[cur]<units[cur].length){setStep(cur,step[cur]+1)}
+  else if(cur<slides.length-1){show(cur+1,'fwd')}
+}
+function prev(){
+  if(step[cur]>1){setStep(cur,step[cur]-1)}
+  else if(cur>0){show(cur-1,'all')}
+}
+$('#prev').onclick=prev;$('#next').onclick=next;
+document.addEventListener('keydown',function(e){
+  var t=e.target.tagName;
+  if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
+  if($('#index').classList.contains('open')&&e.key!=='Escape'&&e.key!=='i'&&e.key!=='I')return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&t!=='BUTTON')){e.preventDefault();next()}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}
+  else if(e.key==='Home'){show(0,'fwd')}
+  else if(e.key==='End'){show(slides.length-1,'all')}
+  else if(e.key==='a'||e.key==='A'){setStep(cur,units[cur].length)}
+  else if(e.key==='i'||e.key==='I'){$('#index').classList.toggle('open')}
+  else if(e.key==='Escape'){$('#index').classList.remove('open')}
+});
+var tx=null;
+document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',function(e){
+  if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(Math.abs(dx)>70&&!/INPUT|SELECT/.test(e.target.tagName)){if(dx<0){next()}else{prev()}}
+},{passive:true});
+$('#btnTheme').onclick=function(){var d=document.documentElement;d.dataset.theme=(d.dataset.theme==='light'?'dark':'light')};
+$('#btnAll').onclick=function(){
+  document.body.classList.toggle('all');
+  var on=document.body.classList.contains('all');
+  $('#btnAll').textContent=on?'Ver por pasos':'Ver todas';
+  if(!on){show(cur,'all')}
+};
+$('#btnRev').onclick=function(){setStep(cur,units[cur].length)};
+$('#btnIndex').onclick=function(){$('#index').classList.add('open')};
+$('#index').onclick=function(e){if(e.target.id==='index')$('#index').classList.remove('open')};
+slides.forEach(function(s,i){
+  var b=document.createElement('button');b.textContent=(i+1)+'. '+(s.dataset.title||'');
+  b.onclick=function(){show(i,i>cur?'fwd':'all');$('#index').classList.remove('open')};
+  $('#indexList').appendChild(b);
+});
+$$('[data-ans]').forEach(function(b){
+  var lab=b.textContent;
+  b.onclick=function(){var a=$('#'+b.dataset.ans);a.classList.toggle('show');b.textContent=a.classList.contains('show')?'Ocultar pista':lab}
+});
+
+/* --- Python syntax highlighter --- */
+var KW='def return if elif else for while in not and or True False None class break continue pass lambda with as try except finally raise del global nonlocal yield assert import from is'.split(' ');
+var BIN='print len range input int str float bool list dict set tuple type enumerate zip map filter sorted max min sum abs round any all isinstance'.split(' ');
+function hl(s){
+  return esc(s).replace(/(#[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b([A-Za-z_][A-Za-z_0-9]*)\b|(\b\d+(?:\.\d+)?\b)/g,
+  function(m,c,st,w,n){
+    if(c)return '<span class="cm">'+c+'</span>';
+    if(st)return '<span class="sv">'+st+'</span>';
+    if(w){if(KW.indexOf(w)>=0)return '<span class="kw">'+w+'</span>';if(BIN.indexOf(w)>=0)return '<span class="fn">'+w+'</span>';return w}
+    if(n)return '<span class="nu">'+n+'</span>';
+    return m;
+  });
+}
+function PY(s){return '<pre class="code">'+hl(s.replace(/^\n/,'').replace(/\s+$/,''))+'</pre>'}
+function OUT(s){return '<div class="out-label">▶ Salida:</div><div class="out">'+esc(s)+'</div>'}
+function NOTE(m){return '<p class="muted" style="margin:6px 0;font-size:.9rem">'+m+'</p>'}
+function setChips(sel,key,val){$$(sel).forEach(function(b){var v=String(b.dataset[key])===String(val);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v?'true':'false')})}
+
+/* --- Sel: selector de chips + panel --- */
+function Sel(id,items){
+  var o=$('#'+id+'Opts'),out=$('#'+id+'Out');if(!o)return;
+  items.forEach(function(it,i){var b=document.createElement('button');b.className='chip';b.setAttribute('data-i',i);b.textContent=it.l;o.appendChild(b)});
+  function draw(i){setChips('#'+id+'Opts .chip','i',i);var it=items[i];out.innerHTML=(it.t?'<p style="margin:6px 0 4px;font-size:.93rem">'+it.t+'</p>':'')+(it.code?PY(it.code):'')+it.h()}
+  o.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.chip'):null;if(b&&o.contains(b))draw(+b.getAttribute('data-i'))});
+  draw(0);
+}
+
+/* --- Ex: exploración guiada --- */
+function Ex(sel,groups,what){
+  var card=$(sel);if(!card)return;
+  card.classList.add('prac');
+  var box=document.createElement('div');box.className='pgl';card.insertBefore(box,card.firstChild);
+  var G=groups.map(function(g){return {g:g,seen:{}}});
+  function els(g){return g.items?$$(g.items,card):[]}
+  G.forEach(function(s){var g=s.g;if(g.items&&g.pre)els(g).forEach(function(e,i){if(e.classList.contains('on'))s.seen[i]=1})});
+  function update(){
+    $$('.gd',card).forEach(function(e){e.classList.remove('gd');e.removeAttribute('data-gd')});
+    var tot=0,n=0,first=null;
+    G.forEach(function(s){var g=s.g,L=els(g);tot+=L.length;L.forEach(function(e,i){if(s.seen[i])n++});if(!first)L.forEach(function(e,i){if(!s.seen[i]&&!first)first={el:e,txt:g.text}})});
+    var all=tot>0&&n>=tot;
+    if(first&&!all){first.el.classList.add('gd');first.el.setAttribute('data-gd',first.txt||'Pulsa aquí')}
+    var h='<div class="pgt"><b>Explorado:</b> '+n+' de '+tot+' '+(what||'casos')+'</div><div class="pgbar"><i style="width:'+(tot?Math.round(100*Math.min(n,tot)/tot):0)+'%"></i></div>';
+    if(all)h+='<div class="pgdone">✅ ¡Exploraste todos los casos!</div>';
+    box.innerHTML=h;card.classList.toggle('alldone',all);
+  }
+  card.addEventListener('click',function(ev){
+    G.forEach(function(s){var g=s.g;if(g.items)els(g).forEach(function(e,i){if(e.contains(ev.target))s.seen[i]=1})});
+    setTimeout(update,0);
+  });
+  update();
+}
+function ExSel(id,txt,what){Ex('#'+id+'Card',[{items:'#'+id+'Opts .chip',pre:1,text:txt||'Pulsa aquí para ver este caso'}],what||'casos')}
+
+/* --- Pg: práctica guiada --- */
+function Pg(sel,cfg){
+  var card=$(sel),done={},nd=0,total=cfg.total,pcur=0,busy=false;
+  card.classList.add('prac');
+  var box=document.createElement('div');box.className='pgl';card.insertBefore(box,card.firstChild);
+  function clear(){$$('.gd',card).forEach(function(e){e.classList.remove('gd');e.removeAttribute('data-gd')})}
+  function draw(){
+    var h='<div class="pgt"><b>Resueltos:</b> '+nd+' de '+total+' '+cfg.what+'</div><div class="pgbar"><i style="width:'+Math.round(100*nd/total)+'%"></i></div>';
+    if(nd<total){h+='<div class="pgs">'+cfg.steps.map(function(s,i){return '<span class="pgst'+(i+1===pcur?' on':(i+1<pcur?' ok':''))+'">'+(i+1)+'. '+s[0]+'</span>'}).join('')+'</div>'}
+    else{h+='<div class="pgdone">✅ ¡Perfecto! Resolviste los '+total+' '+cfg.what+'. Sigue practicando.</div>'}
+    box.innerHTML=h;card.classList.toggle('alldone',nd===total);
+  }
+  function guide(k,txt){if(nd>=total)return;pcur=k;clear();var s=cfg.steps[k-1];if(s){var t=$(s[2]);if(t){t.classList.add('gd');t.setAttribute('data-gd',txt||s[1])}}}
+  function pick(last,n){busy=false;var c=[],i;for(i=0;i<n;i++)if(!done[i]&&i!==last)c.push(i);if(!c.length)for(i=0;i<n;i++)if(i!==last)c.push(i);return c.length?c[Math.floor(Math.random()*c.length)]:0}
+  function res(ok,idx){if(ok&&!done[idx]){done[idx]=1;nd++;draw()}}
+  draw();guide(1);
+  return {guide:guide,pick:pick,res:res};
+}
+
+/* ===== SLIDE 2: lista ejemplo ===== */
+(function(){
+  var b=$('#listEx');if(!b)return;
+  b.innerHTML=PY('# Lista de enteros\nnumeros = [3, 7, 1, 9, 4]\n\n# Lista de cadenas\nfrutas = ["manzana", "pera", "uva"]\n\n# Lista mixta (tipos diferentes)\nmixto = [42, "hola", True, 3.14]\n\n# Lista vacía\nvacia = []')+OUT('[3, 7, 1, 9, 4]\n["manzana", "pera", "uva"]\n[42, "hola", True, 3.14]\n[]');
+})();
+
+/* ===== SLIDE 3: acceso e índices ===== */
+Sel('ac',[
+  {l:'Índice positivo',t:'Los índices positivos van de 0 en adelante, de izquierda a derecha.',
+   code:'frutas = ["manzana", "pera", "uva", "piña"]\n#          [0]         [1]      [2]     [3]\nprint(frutas[0])   # primer elemento\nprint(frutas[1])   # segundo elemento\nprint(frutas[3])   # cuarto elemento',
+   h:function(){return OUT('manzana\npera\npiña')+NOTE('frutas[0] es siempre el primer elemento. Con 4 elementos, el último es frutas[3].')}},
+  {l:'Índice negativo',t:'Los índices negativos van de -1 en adelante, de derecha a izquierda.',
+   code:'frutas = ["manzana", "pera", "uva", "piña"]\n#          [-4]        [-3]     [-2]    [-1]\nprint(frutas[-1])  # último elemento\nprint(frutas[-2])  # penúltimo\nprint(frutas[-4])  # primero',
+   h:function(){return OUT('piña\nuva\nmanzana')+NOTE('frutas[-1] es siempre el último elemento, sin importar cuántos haya. Es más seguro que frutas[len(frutas)-1].')}},
+  {l:'Slicing [inicio:fin]',t:'Extrae una porción. El inicio es inclusivo; el fin, exclusivo.',
+   code:'nums = [10, 20, 30, 40, 50]\nprint(nums[1:4])   # posiciones 1, 2, 3\nprint(nums[:3])    # desde el inicio hasta la 2\nprint(nums[2:])    # desde la 2 hasta el final',
+   h:function(){return OUT('[20, 30, 40]\n[10, 20, 30]\n[30, 40, 50]')+NOTE('[1:4] va desde la posición 1 hasta la 3 (el 4 no se incluye). Omitir el inicio equivale a 0; omitir el fin, al tamaño.')}},
+  {l:'Slicing con paso',t:'El tercer número del slice es el paso: cuántos elementos saltar.',
+   code:'nums = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]\nprint(nums[::2])   # de 2 en 2 (pares)\nprint(nums[1::2])  # de 2 en 2 (impares)\nprint(nums[::-1])  # invertida',
+   h:function(){return OUT('[0, 2, 4, 6, 8]\n[1, 3, 5, 7, 9]\n[9, 8, 7, 6, 5, 4, 3, 2, 1, 0]')+NOTE('nums[::-1] es el idioma Python para invertir una lista (o cadena) sin modificar la original.')}}
+]);
+ExSel('ac','Pulsa aquí para ver este tipo de acceso','tipos de acceso');
+
+/* ===== SLIDE 4: métodos de lista ===== */
+Sel('li',[
+  {l:'append(x)',t:'Agrega x al final. Modifica la lista en el lugar y devuelve None.',
+   code:'frutas = ["manzana", "pera", "uva"]\nfrutas.append("piña")\nprint(frutas)',
+   h:function(){return OUT('["manzana", "pera", "uva", "piña"]')+NOTE('append() siempre agrega al final. Para agregar en una posición específica, usa insert(i, x).')}},
+  {l:'insert(i, x)',t:'Inserta x en la posición i, desplazando los demás a la derecha.',
+   code:'frutas = ["manzana", "pera", "uva"]\nfrutas.insert(1, "kiwi")\nprint(frutas)',
+   h:function(){return OUT('["manzana", "kiwi", "pera", "uva"]')+NOTE('"pera" y "uva" se desplazan una posición a la derecha. Si i es mayor que el tamaño, el elemento va al final.')}},
+  {l:'remove(x)',t:'Elimina la primera aparición de x. Da ValueError si x no existe.',
+   code:'frutas = ["manzana", "pera", "uva", "pera"]\nfrutas.remove("pera")  # solo quita la primera\nprint(frutas)',
+   h:function(){return OUT('["manzana", "uva", "pera"]')+NOTE('Solo elimina la primera "pera". La segunda queda. Si el elemento no existe, lanza ValueError.')}},
+  {l:'pop(i)',t:'Quita el elemento en posición i y lo devuelve. Sin argumento, quita el último.',
+   code:'frutas = ["manzana", "pera", "uva"]\neliminado = frutas.pop(1)\nprint("Quitado:", eliminado)\nprint("Lista:", frutas)',
+   h:function(){return OUT('Quitado: pera\nLista: ["manzana", "uva"]')+NOTE('pop() devuelve el elemento eliminado. Útil cuando necesitas el valor después de quitarlo.')}},
+  {l:'sort()',t:'Ordena la lista en el lugar. Usa reverse=True para orden descendente.',
+   code:'nums = [5, 2, 8, 1, 9, 3]\nnums.sort()\nprint(nums)\nnums.sort(reverse=True)\nprint(nums)',
+   h:function(){return OUT('[1, 2, 3, 5, 8, 9]\n[9, 8, 5, 3, 2, 1]')+NOTE('sort() modifica la original. Para una nueva lista ordenada sin cambiar la original: sorted(lista).')}},
+  {l:'reverse()',t:'Invierte el orden de los elementos en el lugar.',
+   code:'nums = [1, 2, 3, 4, 5]\nnums.reverse()\nprint(nums)',
+   h:function(){return OUT('[5, 4, 3, 2, 1]')+NOTE('reverse() modifica la lista original. Para invertir sin modificarla: nums[::-1]')}},
+  {l:'count(x)',t:'Cuenta cuántas veces aparece x en la lista.',
+   code:'letras = ["a", "b", "a", "c", "a", "b"]\nprint(letras.count("a"))\nprint(letras.count("b"))\nprint(letras.count("z"))',
+   h:function(){return OUT('3\n2\n0')+NOTE('Si el elemento no aparece, count() devuelve 0 (no da error).')}},
+  {l:'index(x)',t:'Devuelve la posición de la primera aparición de x. Da ValueError si no existe.',
+   code:'frutas = ["manzana", "pera", "uva", "pera"]\nprint(frutas.index("pera"))    # primera "pera"\nprint(frutas.index("manzana"))',
+   h:function(){return OUT('1\n0')+NOTE('index() devuelve solo la primera posición. Para encontrar todas, necesitas un bucle for.')}},
+  {l:'copy() y clear()',t:'copy() crea una copia independiente; clear() vacía la lista.',
+   code:'original = [1, 2, 3]\ncopia = original.copy()\noriginal.clear()\nprint("Original:", original)\nprint("Copia:", copia)',
+   h:function(){return OUT('Original: []\nCopia: [1, 2, 3]')+NOTE('Sin copy(), al hacer "b = a" ambas variables apuntan a la misma lista. Los cambios en una afectan a la otra.')}}
+]);
+ExSel('li','Pulsa aquí para ver este método','métodos');
+
+/* ===== SLIDE 5: comprensión ===== */
+Sel('comp',[
+  {l:'Básica',t:'Aplica una expresión a cada elemento de un iterable.',
+   code:'cuadrados = [n*n for n in range(1, 6)]\nprint(cuadrados)',
+   h:function(){return OUT('[1, 4, 9, 16, 25]')+NOTE('Equivale a: nums=[]; for n in range(1,6): nums.append(n*n). La comprensión es más concisa.')}},
+  {l:'Con filtro',t:'La condición if filtra: solo se incluyen los elementos que la cumplen.',
+   code:'numeros = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\npares = [n for n in numeros if n % 2 == 0]\nprint(pares)',
+   h:function(){return OUT('[2, 4, 6, 8, 10]')+NOTE('El filtro if selecciona solo los pares. Los impares se descartan automáticamente.')}},
+  {l:'Con transformación',t:'La expresión puede aplicar cualquier función o método al elemento.',
+   code:'palabras = ["hola", "mundo", "python"]\nmayusculas = [p.upper() for p in palabras]\nprint(mayusculas)',
+   h:function(){return OUT("['HOLA', 'MUNDO', 'PYTHON']")+NOTE('p.upper() convierte a mayúsculas. Se puede usar cualquier función: len(p), p[0], etc.')}},
+  {l:'Desde range()',t:'range() es el iterable más común en comprensiones de listas.',
+   code:'multiplos_3 = [n for n in range(1, 21) if n % 3 == 0]\nprint(multiplos_3)',
+   h:function(){return OUT('[3, 6, 9, 12, 15, 18]')+NOTE('range(1,21) genera números del 1 al 20. El filtro n%3==0 selecciona solo los múltiplos de 3.')}}
+]);
+ExSel('comp','Pulsa aquí para ver este tipo de comprensión','casos');
+
+/* ===== SLIDE 6: diccionario ejemplo ===== */
+(function(){
+  var b=$('#dictEx');if(!b)return;
+  b.innerHTML=PY('# Diccionario básico: clave: valor\npersona = {"nombre": "Ana", "edad": 25, "ciudad": "Bogota"}\n\n# Acceso por clave\nprint(persona["nombre"])  # Ana\nprint(persona["edad"])    # 25\n\n# Diccionario vacío\nvacio = {}')+OUT('Ana\n25');
+})();
+
+/* ===== SLIDE 7: acceder y modificar dict ===== */
+Sel('di',[
+  {l:'Acceso directo',t:'Accede por clave entre corchetes. Da KeyError si la clave no existe.',
+   code:'persona = {"nombre": "Ana", "edad": 25, "ciudad": "Bogota"}\nprint(persona["nombre"])\nprint(persona["edad"])',
+   h:function(){return OUT('Ana\n25')+NOTE('Si la clave no existe, Python lanza KeyError y el programa se detiene. Para evitarlo, usa .get().')}},
+  {l:'.get(clave, default)',t:'Accede de forma segura: si la clave no existe, devuelve el valor por defecto.',
+   code:'persona = {"nombre": "Ana", "edad": 25}\nprint(persona.get("nombre"))                 # existe\nprint(persona.get("correo"))                 # no existe\nprint(persona.get("correo", "sin correo"))',
+   h:function(){return OUT('Ana\nNone\nsin correo')+NOTE('.get() nunca lanza KeyError. Si omites el default, devuelve None cuando la clave no existe.')}},
+  {l:'Agregar clave',t:'Asigna un nuevo par clave: valor. Si la clave ya existe, actualiza el valor.',
+   code:'persona = {"nombre": "Ana", "edad": 25}\npersona["correo"] = "ana@ejemplo.com"\nprint(persona)',
+   h:function(){return OUT("{'nombre': 'Ana', 'edad': 25, 'correo': 'ana@ejemplo.com'}")+NOTE('No hay un método especial para agregar. Si la clave ya existía, el valor se reemplaza.')}},
+  {l:'Modificar valor',t:'Reasigna un valor a una clave existente.',
+   code:'persona = {"nombre": "Ana", "edad": 25}\npersona["edad"] = 26  # actualizar\nprint(persona)',
+   h:function(){return OUT("{'nombre': 'Ana', 'edad': 26}")+NOTE('La sintaxis es idéntica a agregar una clave nueva: Python distingue si ya existe o no automáticamente.')}},
+  {l:'Eliminar: del',t:'del elimina una clave y su valor. Da KeyError si la clave no existe.',
+   code:'persona = {"nombre": "Ana", "edad": 25, "ciudad": "Bogota"}\ndel persona["ciudad"]\nprint(persona)',
+   h:function(){return OUT("{'nombre': 'Ana', 'edad': 25}")+NOTE('del es una sentencia, no un método. También funciona para listas: del lista[i].')}},
+  {l:'Eliminar: .pop()',t:'.pop() elimina la clave y devuelve el valor eliminado.',
+   code:'persona = {"nombre": "Ana", "edad": 25, "ciudad": "Bogota"}\nciudad = persona.pop("ciudad")\nprint("Quitado:", ciudad)\nprint("Dict:", persona)',
+   h:function(){return OUT("Quitado: Bogota\nDict: {'nombre': 'Ana', 'edad': 25}")+NOTE('.pop() es útil cuando necesitas usar el valor eliminado. También acepta un default para no lanzar KeyError.')}}
+]);
+ExSel('di','Pulsa aquí para ver esta operación','operaciones');
+
+/* ===== SLIDE 8: métodos de diccionario ===== */
+Sel('dm',[
+  {l:'.keys()',t:'Devuelve una vista con todas las claves del diccionario.',
+   code:'persona = {"nombre": "Ana", "edad": 25, "ciudad": "Bogota"}\nprint(persona.keys())\nfor clave in persona.keys():\n    print(clave)',
+   h:function(){return OUT("dict_keys(['nombre', 'edad', 'ciudad'])\nnombre\nedad\nciudad")+NOTE('.keys() devuelve una "vista", no una lista. Para convertir: list(d.keys()).')}},
+  {l:'.values()',t:'Devuelve una vista con todos los valores.',
+   code:'persona = {"nombre": "Ana", "edad": 25, "ciudad": "Bogota"}\nfor valor in persona.values():\n    print(valor)',
+   h:function(){return OUT('Ana\n25\nBogota')+NOTE('Los valores sí pueden repetirse (a diferencia de las claves).')}},
+  {l:'.items()',t:'Devuelve pares (clave, valor) como tuplas. Es el más usado para recorrer.',
+   code:'persona = {"nombre": "Ana", "edad": 25, "ciudad": "Bogota"}\nfor clave, valor in persona.items():\n    print(clave, "->", valor)',
+   h:function(){return OUT('nombre -> Ana\nedad -> 25\nciudad -> Bogota')+NOTE('.items() es el más usado al recorrer un diccionario: da la clave y el valor en una sola línea.')}},
+  {l:'.update()',t:'Fusiona otro diccionario. Las claves que ya existen se actualizan.',
+   code:'d = {"a": 1, "b": 2}\nd.update({"b": 99, "c": 3})\nprint(d)',
+   h:function(){return OUT("{'a': 1, 'b': 99, 'c': 3}")+NOTE('"b" se actualiza porque ya existía; "c" se agrega como nueva clave.')}},
+  {l:'.setdefault()',t:'Si la clave no existe, la crea con el valor dado. Si existe, no la toca.',
+   code:'config = {"modo": "oscuro"}\nconfig.setdefault("idioma", "es")    # no existe: crea\nconfig.setdefault("modo", "claro")   # existe: no cambia\nprint(config)',
+   h:function(){return OUT("{'modo': 'oscuro', 'idioma': 'es'}")+NOTE('setdefault() garantiza que una clave existe sin sobreescribir un valor previo.')}},
+  {l:'.pop() y .clear()',t:'.pop() elimina y devuelve; .clear() vacía todo el diccionario.',
+   code:'d = {"a": 1, "b": 2, "c": 3}\nval = d.pop("b")\nprint("Quitado:", val, "Dict:", d)\nd.clear()\nprint("Vacio:", d)',
+   h:function(){return OUT("Quitado: 2 Dict: {'a': 1, 'c': 3}\nVacio: {}")+NOTE('.clear() deja el diccionario vacío. La variable sigue existiendo, solo queda {}.')}}
+]);
+ExSel('dm','Pulsa aquí para ver este método','métodos');
+
+/* ===== SLIDE 9: recorrer colecciones ===== */
+Sel('re',[
+  {l:'for x in lista',t:'La forma más simple: recorre cada elemento uno a uno.',
+   code:'frutas = ["manzana", "pera", "uva"]\nfor fruta in frutas:\n    print(fruta)',
+   h:function(){return OUT('manzana\npera\nuva')+NOTE('"fruta" toma el valor de cada elemento en cada vuelta. No tienes el índice automáticamente.')}},
+  {l:'enumerate(lista)',t:'Da el índice y el valor en cada iteración. Mucho más limpio que range(len()).',
+   code:'frutas = ["manzana", "pera", "uva"]\nfor i, fruta in enumerate(frutas):\n    print(i, "->", fruta)',
+   h:function(){return OUT('0 -> manzana\n1 -> pera\n2 -> uva')+NOTE('enumerate() devuelve pares (índice, valor). Es el estilo Python correcto cuando necesitas el índice.')}},
+  {l:'for key in dict',t:'Recorre las claves del diccionario (es el comportamiento por defecto).',
+   code:'persona = {"nombre": "Ana", "edad": 25}\nfor clave in persona:\n    print(clave)',
+   h:function(){return OUT('nombre\nedad')+NOTE('for clave in persona equivale a for clave in persona.keys(). Solo obtienes la clave.')}},
+  {l:'dict.items()',t:'Recorre claves y valores a la vez. Es el patrón más completo.',
+   code:'persona = {"nombre": "Ana", "edad": 25, "ciudad": "Bogota"}\nfor clave, valor in persona.items():\n    print(f"{clave}: {valor}")',
+   h:function(){return OUT('nombre: Ana\nedad: 25\nciudad: Bogota')+NOTE('f"{clave}: {valor}" es un f-string: permite incluir variables directamente dentro de la cadena usando {}.')}},
+  {l:'Dict con listas',t:'Cuando los valores son listas, puedes anidar los recorridos.',
+   code:'materias = {\n    "matematicas": [4.5, 3.8, 4.0],\n    "fisica": [3.5, 4.2]\n}\nfor materia, notas in materias.items():\n    prom = sum(notas) / len(notas)\n    print(materia, "-> promedio:", round(prom, 2))',
+   h:function(){return OUT('matematicas -> promedio: 4.1\nfisica -> promedio: 3.85')+NOTE('sum() suma todos los elementos; len() cuenta cuántos hay. Juntos calculan el promedio.')}}
+]);
+ExSel('re','Pulsa aquí para ver esta forma de recorrer','formas');
+
+/* ===== SLIDE 10: ¿qué imprime? ===== */
+(function(){
+  var Q=[
+    {code:'frutas = ["manzana", "pera", "uva"]\nfrutas.append("pina")\nprint(len(frutas))',
+     o:['3','4','Error','["manzana","pera","uva","pina"]'],a:1,
+     e:'La lista empieza con 3 elementos. append() agrega uno al final. len() cuenta los 4 elementos.'},
+    {code:'nums = [5, 2, 8, 1, 9]\nnums.sort()\nprint(nums[0])',
+     o:['5','1','9','[1, 2, 5, 8, 9]'],a:1,
+     e:'sort() ordena de menor a mayor: [1, 2, 5, 8, 9]. El índice 0 es el primer elemento: 1.'},
+    {code:'datos = {"nombre": "Luis", "edad": 20}\ndatos["ciudad"] = "Medellin"\nprint(len(datos))',
+     o:['2','3','4','Error'],a:1,
+     e:'El diccionario empieza con 2 pares. Se agrega "ciudad", quedando 3. len() devuelve 3.'},
+    {code:'lista = [10, 20, 30, 40, 50]\nprint(lista[1:4])',
+     o:['[20, 30, 40]','[10, 20, 30]','[30, 40, 50]','[20, 30, 40, 50]'],a:0,
+     e:'lista[1:4] va desde la posición 1 (20) hasta antes de la 4. Incluye posiciones 1,2,3: [20, 30, 40].'},
+    {code:'persona = {"nombre": "Ana", "edad": 25}\nprint(persona.get("ciudad", "desconocida"))',
+     o:['desconocida','None','Ana','Error'],a:0,
+     e:'"ciudad" no existe en el diccionario. .get() devuelve el default "desconocida" sin lanzar KeyError.'},
+    {code:'nums = [1, 2, 3, 4, 5]\ncuadrados = [n*n for n in nums if n % 2 == 0]\nprint(cuadrados)',
+     o:['[4, 16]','[1, 4, 9, 16, 25]','[4, 16, 25]','[2, 4]'],a:0,
+     e:'La condición n%2==0 selecciona los pares (2 y 4). La expresión n*n los eleva al cuadrado: 4 y 16.'}
+  ];
+  var last=-1,idx=-1;
+  var P=Pg('#trCard',{total:Q.length,what:'ejercicios',steps:[['Ver código','Pulsa aquí para comenzar','#trNew'],['Elegir salida','Elige qué imprime el código','#trOpts']]});
+  $('#trNew').onclick=function(){
+    idx=P.pick(last,Q.length);last=idx;
+    var q=Q[idx];
+    $('#trSql').innerHTML=PY(q.code);
+    var o=$('#trOpts');o.innerHTML='';
+    q.o.forEach(function(t,i){var b=document.createElement('button');b.className='chip';b.textContent=t;b.setAttribute('data-k',i);o.appendChild(b)});
+    $('#trFb').className='fb2';$('#trFb').innerHTML='¿Qué imprime en la consola?';P.guide(2);
+  };
+  $('#trOpts').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.chip'):null;if(!b||idx<0)return;
+    var ok=+b.getAttribute('data-k')===Q[idx].a,fb=$('#trFb');
+    fb.className='fb2 '+(ok?'ok':'no');
+    if(ok){fb.innerHTML='✅ ¡Correcto! '+Q[idx].e;P.res(true,idx);P.guide(1,'Pulsa para otro ejercicio')}
+    else{fb.innerHTML='❌ No exactamente. Traza el código paso a paso y vuelve a intentarlo.';P.res(false,idx)}
+  });
+  P.guide(1);
+})();
+
+/* ===== QUIZ ===== */
+(function(){
+  var Q=[
+    {q:'¿Cuál es la diferencia principal entre una lista y un diccionario en Python?',
+     o:['La lista es inmutable; el diccionario, mutable','La lista se indexa por posición; el diccionario, por claves','La lista permite duplicados; el diccionario no','No hay diferencia, son sinónimos'],a:1,
+     e:'La lista usa índices numéricos (0,1,2...); el diccionario usa claves de cualquier tipo inmutable.'},
+    {q:'¿Qué hace lista.append(x)?',
+     o:['Inserta x en la posición 0','Agrega x al final de la lista','Elimina x de la lista','Busca x y devuelve su posición'],a:1,
+     e:'append() agrega x al final. Para insertar en otra posición: insert(i, x).'},
+    {q:'¿Cómo se accede al último elemento de una lista?',
+     o:['lista[0]','lista[len]','lista[-1]','lista.last()'],a:2,
+     e:'lista[-1] es el idioma Python para el último elemento, sin importar el tamaño.'},
+    {q:'¿Qué imprime lista[1:3] si lista = [10, 20, 30, 40]?',
+     o:['[10, 20, 30]','[20, 30]','[20, 30, 40]','[10, 20]'],a:1,
+     e:'[1:3] incluye las posiciones 1 y 2 (20 y 30). La posición 3 (40) no se incluye.'},
+    {q:'¿Qué devuelve lista.sort()?',
+     o:['La lista ordenada','Una copia ordenada','None (modifica la lista en el lugar)','El índice del elemento mínimo'],a:2,
+     e:'sort() modifica la lista original y devuelve None. Para una copia ordenada: sorted(lista).'},
+    {q:'¿Qué hace persona.get("correo", "N/A") si "correo" no existe?',
+     o:['Lanza KeyError','Devuelve None','Devuelve "N/A"','Agrega la clave "correo" al diccionario'],a:2,
+     e:'.get(clave, default) devuelve el default cuando la clave no existe, sin lanzar ningún error.'},
+    {q:'¿Pueden repetirse las claves de un diccionario?',
+     o:['Sí, y se guardan todas','Sí, pero se acumulan en una lista','No, la última asignación sobreescribe la anterior','No, lanza un error si se repite'],a:2,
+     e:'Las claves son únicas. Si asignas la misma clave dos veces, el diccionario guarda solo el último valor.'},
+    {q:'¿Qué método quita un elemento de una lista Y lo devuelve?',
+     o:['remove()','delete()','pop()','clear()'],a:2,
+     e:'pop(i) quita el elemento en posición i y lo retorna. remove(x) quita el elemento pero no lo devuelve.'},
+    {q:'¿Qué imprime [n for n in range(1,6) if n%2==0]?',
+     o:['[1, 3, 5]','[2, 4]','[1, 2, 3, 4, 5]','[]'],a:1,
+     e:'range(1,6) genera 1,2,3,4,5. El filtro n%2==0 deja solo los pares: 2 y 4.'},
+    {q:'¿Cómo se recorre un diccionario obteniendo clave Y valor en cada iteración?',
+     o:['for k in d','for k, v in d.items()','for v in d.values()','for k, v in d'],a:1,
+     e:'.items() devuelve pares (clave, valor). Es la forma estándar de recorrer un diccionario con ambos datos.'}
+  ];
+  var score=0,done=0;
+  function build(){
+    var box=$('#quizBox');box.innerHTML='';score=0;done=0;
+    $('#quizRes').style.display='none';$('#quizRes').classList.remove('alldone');
+    Q.forEach(function(q,qi){
+      var d=document.createElement('div');d.className='card q';
+      d.innerHTML='<b>'+(qi+1)+'. '+esc(q.q)+'</b><div class="opts"></div><div class="fb"></div>';
+      var o=$('.opts',d),answered=false;
+      q.o.forEach(function(t,oi){
+        var b=document.createElement('button');b.className='opt';b.textContent=t;
+        b.onclick=function(){
+          if(answered)return;answered=true;done++;
+          var nx=box.children[done];if(nx){nx.style.display='';try{nx.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+          var ok=oi===q.a;if(ok)score++;
+          b.classList.add(ok?'ok':'no');if(!ok)o.children[q.a].classList.add('ok');
+          $('.fb',d).innerHTML=(ok?'✅ ¡Correcto! ':'❌ No. ')+q.e;
+          if(done===Q.length){var r=$('#quizRes');r.style.display='block';r.classList.toggle('alldone',score===Q.length);r.innerHTML='<h3 style="margin:0">Resultado: '+score+' / '+Q.length+(score===Q.length?' 🎉':'')+'</h3><p>'+(score>=8?'¡Excelente dominio de listas y diccionarios!':'Repasa las diapositivas y vuelve a intentarlo.')+'</p>'}
+        };
+        o.appendChild(b);
+      });
+      box.appendChild(d);if(qi>0)d.style.display='none';
+    });
+  }
+  $('#quizReset').onclick=build;build();
+})();
+
+/* --- inicio --- */
+var start=parseInt((location.hash||'').replace('#',''),10);
+buildUnits();
+show(isNaN(start)?0:start-1,isNaN(start)?'fwd':'all');
+if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches){document.documentElement.dataset.theme='light'}
+})();
+</script>
+</body>
+</html>

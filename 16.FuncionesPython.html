@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python: Funciones</title>
+<style>
+:root{
+  --bg:#0f1226;--panel:#181c3a;--panel2:#20254a;--text:#eef0ff;--muted:#a9aed6;--border:#2d3366;
+  --accent:#7c6cff;--accent2:#22d3ee;--good:#34d399;--bad:#f87171;--ink:#10122a;
+  --l7:#a78bfa;--l6:#38bdf8;--l5:#fb923c;--l4:#4ade80;--l3:#f472b6;--l2:#facc15;--l1:#2dd4bf;
+}
+[data-theme="light"]{
+  --bg:#f4f5ff;--panel:#ffffff;--panel2:#ebedff;--text:#1c2040;--muted:#555b8a;--border:#d3d8f4;
+  --accent:#5b49e6;--accent2:#0891b2;--good:#047857;--bad:#dc2626;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.topbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.2px}
+.brand span{color:var(--accent2)}
+#title{color:var(--muted);font-size:.9rem;flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:.85rem}
+.tbtn:hover{border-color:var(--accent)}
+.progress{height:4px;background:var(--panel2)}
+#bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+#stage{flex:1;overflow:auto;padding:22px 18px 30px}
+.slide{display:none;max-width:1100px;margin:0 auto}
+.slide.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.all .slide{display:block;margin-bottom:46px;padding-bottom:30px;border-bottom:1px dashed var(--border)}
+h1{font-size:2.3rem;margin:.2em 0}
+h2{font-size:1.7rem;margin:0 0 .3em}
+h3{margin:.2em 0 .4em}
+.lead{color:var(--muted);font-size:1.05rem;max-width:780px;margin-bottom:12px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+.card h3{margin-top:0}
+.tip{border-left:4px solid var(--accent2);background:var(--panel2);padding:10px 14px;border-radius:8px;margin:14px 0}
+.tip.warn{border-color:var(--l5)}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:600}
+.btn:hover{filter:brightness(1.1)}
+.btn.sec{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.btn:disabled{opacity:.4;cursor:default}
+.chip{background:var(--panel2);border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:.85rem}
+.chip:hover{border-color:var(--accent)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.c7{background:var(--l7)}.c6{background:var(--l6)}.c5{background:var(--l5)}.c4{background:var(--l4)}.c3{background:var(--l3)}.c2{background:var(--l2)}.c1{background:var(--l1)}
+.c7,.c6,.c5,.c4,.c3,.c2,.c1{color:var(--ink)}
+.cover{text-align:center;padding:40px 10px}
+.cover h1{font-size:2.8rem}
+.cover .stack{display:inline-flex;flex-direction:column;gap:6px;margin:24px 0;width:min(400px,90%)}
+.cover .stack div{padding:8px;border-radius:10px;font-weight:700;animation:pop .6s both}
+@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+.rt{font-size:.9rem}
+.rt td,.rt th{padding:6px 9px}
+.rt td.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.gd{position:relative}
+.gd::after{content:attr(data-gd);position:absolute;left:4px;bottom:calc(100% + 11px);background:var(--accent);color:#fff;font-size:.8rem;font-weight:700;line-height:1.3;padding:5px 11px;border-radius:8px;white-space:nowrap;z-index:6;pointer-events:none;animation:gdb 1.3s ease-in-out infinite;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.gd::before{content:"";position:absolute;left:22px;bottom:calc(100% + 5px);border:6px solid transparent;border-top-color:var(--accent);border-bottom:0;z-index:6;pointer-events:none;animation:gdb 1.3s ease-in-out infinite}
+.gd:not(.btn){outline:2px dashed var(--accent2);outline-offset:4px;border-radius:10px}
+.btn.gd{outline:2px solid var(--accent2);outline-offset:3px}
+@keyframes gdb{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.prac>.row,.prac>.chips{margin-top:26px}
+.pgl{margin-bottom:18px}
+.pgt{font-size:.88rem}
+.pgbar{height:7px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);margin:5px 0 8px;overflow:hidden}
+.pgbar i{display:block;height:100%;background:var(--accent2);transition:width .3s}
+.pgs{display:flex;flex-wrap:wrap;gap:6px;font-size:.76rem}
+.pgst{padding:2px 9px;border-radius:99px;border:1px solid var(--border);color:var(--muted)}
+.pgst.ok{border-color:var(--good);color:var(--good)}
+.pgst.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.card.alldone{border-color:var(--good);box-shadow:0 0 0 2px rgba(52,211,153,.35)}
+.card.alldone .pgbar i{background:var(--good)}
+.pgdone{margin-top:4px;padding:9px 12px;border-radius:8px;background:rgba(52,211,153,.18);border-left:4px solid var(--good);font-weight:700}
+.q{margin-bottom:14px}
+.q .opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.opt{text-align:left;background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:8px 12px}
+.opt:hover{border-color:var(--accent)}
+.opt.ok{background:rgba(52,211,153,.25);border-color:var(--good)}
+.opt.no{background:rgba(248,113,113,.25);border-color:var(--bad)}
+.fb{margin-top:6px;font-size:.9rem}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:8px;background:var(--panel);border-top:1px solid var(--border)}
+#counter{min-width:70px;text-align:center;color:var(--muted);white-space:nowrap}
+.nav .btn{white-space:nowrap}
+#dots{display:flex;gap:6px;align-items:center;min-width:30px;flex-wrap:wrap;justify-content:center;max-width:220px}
+#dots i{width:9px;height:9px;border-radius:50%;background:var(--border);display:block;transition:.25s}
+#dots i.on{background:var(--accent2);transform:scale(1.15)}
+#index{position:fixed;inset:0;background:rgba(5,6,20,.8);display:none;align-items:center;justify-content:center;z-index:10;padding:20px}
+#index.open{display:flex}
+#index .box{background:var(--panel);border:1px solid var(--border);border-radius:14px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:16px}
+#index button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--border);padding:8px 4px}
+#index button:hover{color:var(--accent2)}
+.rv{transition:opacity .5s ease,transform .5s ease}
+body:not(.all) .slide .rv:not(.in){opacity:0;transform:translateY(16px);visibility:hidden;pointer-events:none}
+.fb2{margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--panel2);border-left:4px solid var(--accent2);min-height:44px}
+.fb2.ok{border-color:var(--good)}.fb2.no{border-color:var(--bad)}
+.tname{font-weight:800;margin:10px 0 4px}
+.code{font:600 .88rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:6px 0;overflow-x:auto;white-space:pre;color:var(--text)}
+.kw{color:var(--l6);font-weight:800}
+.fn{color:var(--l5);font-weight:800}
+.sv{color:var(--good)}
+.nu{color:var(--l2)}
+.cm{color:var(--muted);font-style:italic}
+.sqlerr{border-left:4px solid var(--bad);background:rgba(248,113,113,.14);padding:9px 13px;border-radius:8px;margin:8px 0}
+.sqlok{border-left:4px solid var(--good);background:rgba(52,211,153,.14);padding:9px 13px;border-radius:8px;margin:8px 0}
+.out{font:600 .88rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0a0d1f;border:1px solid var(--border);border-radius:0 0 10px 10px;padding:8px 14px;margin:0;white-space:pre;color:#e2e8f0;border-top:none}
+[data-theme="light"] .out{background:#1e293b;color:#e2e8f0}
+.code+.out{margin-top:-7px}
+.out-label{font-size:.75rem;color:var(--muted);margin:6px 0 0}
+.card ul{margin:.3em 0 0;padding-left:1.15em}
+.card li{margin:4px 0}
+.ans{display:none;margin-top:8px;border-left:4px solid var(--good);background:var(--panel2);padding:8px 12px;border-radius:8px;font-size:.92rem}
+.ans.show{display:block}
+.call-stack{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:8px 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85rem}
+.call-stack .frame{border-left:3px solid var(--accent);padding:3px 8px;margin:3px 0;border-radius:0 6px 6px 0}
+.call-stack .frame.active{border-color:var(--accent2);background:rgba(34,211,238,.08)}
+@media print{.topbar,.progress,.nav,#index{display:none!important}body{display:block;height:auto}#stage{overflow:visible}.slide{display:block!important;page-break-after:always;animation:none}.rv{opacity:1!important;transform:none!important;visibility:visible!important}}
+@media(max-width:520px){.nav{gap:6px;padding:8px 6px}.nav .btn{padding:8px 10px;font-size:.9rem}#counter{min-width:48px}#dots{max-width:90px}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Programación Básica <span>· Funciones en Python</span></div>
+  <div id="title"></div>
+  <button class="tbtn" id="btnIndex" title="I">Índice</button>
+  <button class="tbtn" id="btnRev">Revelar todo</button>
+  <button class="tbtn" id="btnAll">Ver todas</button>
+  <button class="tbtn" id="btnTheme">Tema ☀/🌙</button>
+</div>
+<div class="progress"><div id="bar"></div></div>
+<main id="stage">
+
+<!-- 1 PORTADA -->
+<section class="slide cover" data-title="Portada" data-rv='[]'>
+  <h1>⚙️ Funciones en Python</h1>
+  <p class="lead" style="max-width:600px;margin:0 auto 10px">Las funciones te permiten reutilizar código, darle nombre a un bloque de instrucciones y hacer programas más organizados. Son una de las herramientas más poderosas de la programación.</p>
+  <div class="stack">
+    <div class="c6" style="animation-delay:.1s">1 · ¿Qué es una función?</div>
+    <div class="c5" style="animation-delay:.2s">2 · Tipos de función</div>
+    <div class="c4" style="animation-delay:.3s">3 · Parámetros con valor por defecto</div>
+    <div class="c7" style="animation-delay:.4s">4 · Retorno múltiple</div>
+    <div class="c3" style="animation-delay:.5s">5 · Variables locales vs globales</div>
+    <div class="c2" style="animation-delay:.6s">6 · Listas como argumentos</div>
+    <div class="c1" style="animation-delay:.7s">7 · Errores frecuentes</div>
+    <div class="c6" style="animation-delay:.8s">8 · ¿Qué imprime? + Quiz</div>
+  </div>
+  <p class="muted">Avanza con → o barra espaciadora · retrocede con ← · pulsa I para el índice.</p>
+</section>
+
+<!-- 2 QUÉ ES UNA FUNCIÓN -->
+<section class="slide" data-title="¿Qué es una función?" data-rv='[".lead",".grid.g3 > .card:nth-child(1)",".grid.g3 > .card:nth-child(2)",".grid.g3 > .card:nth-child(3)",".grid.g3 > .card:nth-child(4)","#fnEx",".tip"]'>
+  <h2>¿Qué es una función?</h2>
+  <p class="lead">Una función es un <b>bloque de código con nombre</b> que se puede reutilizar. Se define con <code>def</code> y se ejecuta al llamarla. Puede recibir datos (parámetros) y devolver un resultado (<code>return</code>).</p>
+  <div class="grid g3">
+    <div class="card"><h3>♻️ Reutilizable</h3>Escríbela una sola vez y llámala tantas veces como necesites.</div>
+    <div class="card"><h3>📦 Encapsula</h3>Agrupa instrucciones relacionadas bajo un nombre significativo.</div>
+    <div class="card"><h3>🔧 Parámetros</h3>Recibe datos al ser llamada. Los parámetros son sus "entradas".</div>
+    <div class="card"><h3>📤 Retorno</h3>Puede devolver un resultado con <code>return</code>. Sin él, devuelve <code>None</code>.</div>
+  </div>
+  <div id="fnEx" style="margin-top:14px"></div>
+  <div class="tip">Piensa en una función como una receta: le das los ingredientes (parámetros) y te devuelve el plato terminado (valor de retorno). Y puedes usarla cuantas veces quieras.</div>
+</section>
+
+<!-- 3 TIPOS DE FUNCIÓN -->
+<section class="slide" data-title="Tipos de función" data-rv='[".lead","#tiCard",".tip"]'>
+  <h2>Tipos de función</h2>
+  <p class="lead">Según si reciben parámetros y si devuelven un valor, las funciones pueden clasificarse en cuatro patrones principales. Elige uno.</p>
+  <div class="card" id="tiCard">
+    <div class="chips" id="tiOpts"></div>
+    <div id="tiOut"></div>
+  </div>
+  <div class="tip">Toda función sin <code>return</code> (o con <code>return</code> vacío) devuelve <code>None</code> automáticamente. ¡No la asignes a una variable esperando un resultado si no tiene return!</div>
+</section>
+
+<!-- 4 PARÁMETROS CON DEFAULT -->
+<section class="slide" data-title="Parámetros con valor por defecto" data-rv='[".lead","#pdCard",".tip"]'>
+  <h2>Parámetros con valor por defecto</h2>
+  <p class="lead">Puedes asignar un valor por defecto a un parámetro. Si al llamar la función no se pasa ese argumento, se usa el valor por defecto. Elige un ejemplo.</p>
+  <div class="card" id="pdCard">
+    <div class="chips" id="pdOpts"></div>
+    <div id="pdOut"></div>
+  </div>
+  <div class="tip warn">Los parámetros con valor por defecto deben ir al final de la lista. Es un error poner un parámetro sin default después de uno con default: <code>def f(a=1, b)</code> es inválido.</div>
+</section>
+
+<!-- 5 RETORNO MÚLTIPLE -->
+<section class="slide" data-title="Retorno múltiple" data-rv='[".lead","#rmCard",".tip"]'>
+  <h2>Retorno de múltiples valores</h2>
+  <p class="lead">En Python, una función puede devolver varios valores separados por comas. Internamente devuelve una tupla, que luego puedes desempacar en variables separadas.</p>
+  <div class="card" id="rmCard">
+    <div class="chips" id="rmOpts"></div>
+    <div id="rmOut"></div>
+  </div>
+  <div class="tip">El retorno múltiple es una ventaja de Python. En muchos otros lenguajes solo se puede retornar un valor. La clave es desempacar correctamente: <code>a, b = funcion()</code>.</div>
+</section>
+
+<!-- 6 LOCALES VS GLOBALES -->
+<section class="slide" data-title="Variables locales vs globales" data-rv='[".lead","#scopeCard",".tip"]'>
+  <h2>Variables locales vs globales</h2>
+  <p class="lead">Las variables definidas dentro de una función son <b>locales</b>: existen solo mientras la función se ejecuta. Las variables fuera son <b>globales</b>: existen durante todo el programa.</p>
+  <div class="card" id="scopeCard">
+    <div class="chips" id="scopeOpts"></div>
+    <div id="scopeOut"></div>
+  </div>
+  <div class="tip warn">Evita usar <code>global</code> innecesariamente. Es mejor pasar los datos como parámetros y devolver resultados con <code>return</code>. Las variables globales dificultan entender qué hace una función.</div>
+</section>
+
+<!-- 7 LISTAS COMO ARGUMENTOS -->
+<section class="slide" data-title="Listas como argumentos" data-rv='[".lead","#mutCard",".tip"]'>
+  <h2>Listas como argumentos</h2>
+  <p class="lead">Cuando pasas una lista a una función, se pasa la <b>referencia</b> (no una copia). Esto significa que si la función modifica la lista, los cambios se ven afuera también. Elige un ejemplo.</p>
+  <div class="card" id="mutCard">
+    <div class="chips" id="mutOpts"></div>
+    <div id="mutOut"></div>
+  </div>
+  <div class="tip">Los tipos mutables (listas, diccionarios) se pasan por referencia. Los tipos inmutables (enteros, cadenas, tuplas) no pueden modificarse dentro de la función. Esta diferencia es importante para evitar errores.</div>
+</section>
+
+<!-- 8 PARÁMETROS VS ARGUMENTOS -->
+<section class="slide" data-title="Parámetros vs argumentos" data-rv='[".lead",".grid.g2 > .card:nth-child(1)",".grid.g2 > .card:nth-child(2)","#pvaEx",".tip"]'>
+  <h2>Parámetros vs argumentos</h2>
+  <p class="lead">Estos dos términos se confunden con frecuencia. La distinción es sencilla pero importante.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>📌 Parámetro</h3>
+      <p>Es el <b>nombre</b> que aparece en la definición de la función. Es como una variable local que recibe el valor.</p>
+      <code style="display:block;margin-top:8px">def sumar(a, b):  # a y b son parámetros<br>    return a + b</code>
+    </div>
+    <div class="card">
+      <h3>📨 Argumento</h3>
+      <p>Es el <b>valor concreto</b> que se pasa al llamar la función. Es lo que se le entrega al parámetro.</p>
+      <code style="display:block;margin-top:8px">resultado = sumar(3, 5)  # 3 y 5 son argumentos</code>
+    </div>
+  </div>
+  <div id="pvaEx" style="margin-top:14px"></div>
+  <div class="tip">Regla fácil: <b>parámetro</b> está en la <b>definición</b> (def); <b>argumento</b> está en la <b>llamada</b>. Los parámetros son como los huecos del formulario; los argumentos son los datos que llenas.</div>
+</section>
+
+<!-- 9 ERRORES FRECUENTES -->
+<section class="slide" data-title="Errores frecuentes" data-rv='[".lead","#errCard",".tip"]'>
+  <h2>Errores frecuentes con funciones</h2>
+  <p class="lead">Estos son los errores que más cometen los principiantes. Elige uno para ver el error y cómo corregirlo.</p>
+  <div class="card" id="errCard">
+    <div class="chips" id="errOpts"></div>
+    <div id="errOut"></div>
+  </div>
+  <div class="tip">Cuando veas un error, léelo completo. Python te dice exactamente qué salió mal y en qué línea. Los mensajes de error son tus amigos: te ayudan a corregir el código. 🐛</div>
+</section>
+
+<!-- 10 ¿QUÉ IMPRIME? -->
+<section class="slide" data-title="¿Qué imprime?" data-rv='[".lead","#trCard"]'>
+  <h2>¿Qué imprime? — Traza el código</h2>
+  <p class="lead">Lee el código con atención. Recuerda que las variables locales no afectan las globales, y que return detiene la función de inmediato.</p>
+  <div class="card" id="trCard">
+    <div class="row"><button class="btn" id="trNew">Nuevo código →</button></div>
+    <div id="trSql" style="margin-top:8px"><p class="muted">Pulsa "Nuevo código" para comenzar.</p></div>
+    <div class="chips" id="trOpts"></div>
+    <div class="fb2" id="trFb">Aquí verás la retroalimentación.</div>
+  </div>
+</section>
+
+<!-- 11 TALLER EN CLASE -->
+<section class="slide" data-title="Taller en clase" data-rv='[".lead","#tw1","#tw2","#tw3","#tw4","#tw5",".tip"]'>
+  <h2>Taller en clase 💻</h2>
+  <p class="lead">Escribe y ejecuta estos programas en Python. Verifica la salida en cada caso.</p>
+  <div class="card" id="tw1">
+    <h3>🧪 Ejercicio 1 — Calculadora</h3>
+    <p>Define 4 funciones: <code>sumar(a,b)</code>, <code>restar(a,b)</code>, <code>multiplicar(a,b)</code> y <code>dividir(a,b)</code>. Cada una debe retornar el resultado. Luego pruébalas con dos números que el usuario ingrese.</p>
+    <button class="tbtn" data-ans="ans1" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans1"><code>def sumar(a, b): return a + b<br>def restar(a, b): return a - b<br>def multiplicar(a, b): return a * b<br>def dividir(a, b): return a / b if b != 0 else "Error: div/0"<br>a = float(input("Número 1: "))<br>b = float(input("Número 2: "))<br>print(sumar(a, b), restar(a, b))</code></div>
+  </div>
+  <div class="card" id="tw2">
+    <h3>🧪 Ejercicio 2 — Saludo personalizado</h3>
+    <p>Define una función <code>saludar(nombre, saludo="Hola")</code> con un parámetro por defecto. Llámala:</p>
+    <ul><li>Solo con el nombre.</li><li>Con nombre y un saludo distinto ("Buenos días", "Hey", etc.).</li></ul>
+    <button class="tbtn" data-ans="ans2" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans2"><code>def saludar(nombre, saludo="Hola"):<br>&nbsp;&nbsp;print(saludo + ", " + nombre + "!")<br>saludar("Ana")<br>saludar("Luis", "Buenos dias")</code></div>
+  </div>
+  <div class="card" id="tw3">
+    <h3>🧪 Ejercicio 3 — División con residuo</h3>
+    <p>Define <code>dividir_entera(a, b)</code> que retorne <b>dos valores</b>: el cociente y el residuo (usa <code>//</code> y <code>%</code>). Luego imprime ambos valores con un mensaje claro.</p>
+    <button class="tbtn" data-ans="ans3" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans3"><code>def dividir_entera(a, b):<br>&nbsp;&nbsp;return a // b, a % b<br>coc, res = dividir_entera(17, 5)<br>print(f"Cociente: {coc}, Residuo: {res}")</code></div>
+  </div>
+  <div class="card" id="tw4">
+    <h3>🧪 Ejercicio 4 — Procesar lista</h3>
+    <p>Define <code>estadisticas(numeros)</code> que reciba una lista y retorne el mínimo, máximo y promedio (tres valores). Pruébala con <code>[4.5, 3.8, 5.0, 4.2, 3.9]</code>.</p>
+    <button class="tbtn" data-ans="ans4" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans4"><code>def estadisticas(nums):<br>&nbsp;&nbsp;return min(nums), max(nums), sum(nums)/len(nums)<br>mn, mx, prom = estadisticas([4.5, 3.8, 5.0, 4.2, 3.9])<br>print(f"Min: {mn}, Max: {mx}, Prom: {prom:.2f}")</code></div>
+  </div>
+  <div class="card" id="tw5">
+    <h3>🧪 Ejercicio 5 — ¿Es primo?</h3>
+    <p>Define <code>es_primo(n)</code> que retorne <code>True</code> si n es primo y <code>False</code> si no. Luego imprime todos los primos del 2 al 50 usando tu función.</p>
+    <button class="tbtn" data-ans="ans5" style="margin-top:8px">💡 Ver pista</button>
+    <div class="ans" id="ans5"><code>def es_primo(n):<br>&nbsp;&nbsp;if n &lt; 2: return False<br>&nbsp;&nbsp;for i in range(2, int(n**0.5)+1):<br>&nbsp;&nbsp;&nbsp;&nbsp;if n % i == 0: return False<br>&nbsp;&nbsp;return True<br>primos = [n for n in range(2, 51) if es_primo(n)]<br>print(primos)</code></div>
+  </div>
+  <div class="tip">Una buena función hace <b>una sola cosa</b> y la hace bien. Si tu función hace demasiado, divídela en funciones más pequeñas. Esto hace el código más fácil de entender y depurar. 🧩</div>
+</section>
+
+<!-- 12 QUIZ -->
+<section class="slide" data-title="Quiz" data-rv='[".lead","#quizBox"]'>
+  <h2>Quiz — ¿Qué tanto aprendiste?</h2>
+  <p class="lead">Responde las preguntas; aparecen una a una con retroalimentación inmediata.</p>
+  <div id="quizBox"></div>
+  <div class="card" id="quizRes" style="display:none;margin-top:12px"></div>
+  <button class="btn sec" id="quizReset" style="margin-top:10px">Reiniciar quiz</button>
+</section>
+
+<!-- 13 RESUMEN -->
+<section class="slide" data-title="Resumen" data-rv='[".grid > .card","#sumTbl"]'>
+  <h2>Resumen para llevar 📌</h2>
+  <div class="grid g3">
+    <div class="card"><h3>⚙️ Definir</h3><code>def nombre(params):</code> seguido de un cuerpo indentado. La función no se ejecuta hasta que se llama.</div>
+    <div class="card"><h3>📤 Retornar</h3><code>return valor</code> detiene la función y entrega el resultado. Sin return devuelve <code>None</code>.</div>
+    <div class="card"><h3>🔧 Default</h3><code>def f(a, b=10):</code> → b es opcional. Si no se pasa, usa el valor por defecto.</div>
+    <div class="card"><h3>🔄 Multi-return</h3><code>return a, b, c</code> → devuelve una tupla. Desempaca con <code>x, y, z = f()</code>.</div>
+    <div class="card"><h3>🏠 Scope</h3>Variables locales solo viven dentro de la función. Las globales son accesibles en todo el programa.</div>
+    <div class="card"><h3>📋 Listas</h3>Las listas se pasan por referencia. Los cambios dentro de la función afectan la lista original.</div>
+  </div>
+  <table id="sumTbl" class="rt" style="margin-top:16px">
+    <tr><th>Concepto</th><th>Código Python</th></tr>
+    <tr><td>Función sin params, sin return</td><td class="m">def saludar(): print("Hola")</td></tr>
+    <tr><td>Función con params y return</td><td class="m">def sumar(a, b): return a + b</td></tr>
+    <tr><td>Default en parámetros</td><td class="m">def saludar(nombre, saludo="Hola"):</td></tr>
+    <tr><td>Retorno múltiple</td><td class="m">def div(a, b): return a//b, a%b</td></tr>
+    <tr><td>Desempacar retorno</td><td class="m">cociente, residuo = div(10, 3)</td></tr>
+    <tr><td>Variable local (no afecta global)</td><td class="m">def f(): x = 5  # x solo existe aquí</td></tr>
+    <tr><td>Parámetro vs argumento</td><td class="m">def f(param): ...   f(argumento)</td></tr>
+  </table>
+</section>
+
+</main>
+<div class="nav">
+  <button class="btn sec" id="prev">← Anterior</button>
+  <div id="counter"></div><div id="dots"></div>
+  <button class="btn" id="next">Siguiente →</button>
+</div>
+<div id="index"><div class="box"><h3 style="margin-top:0">Índice de diapositivas</h3><div id="indexList"></div></div></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+/* --- navegación y revelado progresivo --- */
+var slides=$$('.slide'),cur=0,units=[],step=[];
+function earliest(u){return u.reduce(function(a,b){return (a.compareDocumentPosition(b)&4)?a:b})}
+function buildUnits(){
+  slides.forEach(function(s,i){
+    var cfg=[];try{cfg=JSON.parse(s.getAttribute('data-rv')||'[]')}catch(e){cfg=[]}
+    var seen=[],list=[];
+    cfg.forEach(function(item){
+      var grouped=Array.isArray(item),sels=grouped?item:[item],els=[];
+      sels.forEach(function(sel){$$(sel,s).forEach(function(e){if(seen.indexOf(e)<0){seen.push(e);els.push(e)}})});
+      if(!els.length)return;
+      if(grouped){list.push(els)}else{els.forEach(function(e){list.push([e])})}
+    });
+    list.sort(function(a,b){return (earliest(a).compareDocumentPosition(earliest(b))&4)?-1:1});
+    units[i]=list;step[i]=0;
+    list.forEach(function(u){u.forEach(function(e){e.classList.add('rv')})});
+  });
+}
+function fire(e){try{e.dispatchEvent(new CustomEvent('rvshow'))}catch(x){}}
+function paintDots(){var d=$('#dots');d.innerHTML='';for(var k=0;k<units[cur].length;k++){var i=document.createElement('i');if(k<step[cur])i.className='on';d.appendChild(i)}}
+function updateUI(){
+  var len=units[cur].length;
+  $('#counter').textContent=(cur+1)+' / '+slides.length;
+  $('#bar').style.width=((cur+(len?step[cur]/len:1))/slides.length*100)+'%';
+  $('#title').textContent=slides[cur].dataset.title||'';
+  paintDots();
+  $('#prev').disabled=(cur===0&&step[cur]<=1);
+  $('#next').disabled=(cur===slides.length-1&&step[cur]>=len);
+}
+function apply(i){units[i].forEach(function(u,k){u.forEach(function(e){e.classList.toggle('in',k<step[i])})})}
+function setStep(i,n){
+  var old=step[i],len=units[i].length;
+  step[i]=Math.max(0,Math.min(len,n));apply(i);
+  for(var k=old;k<step[i];k++){units[i][k].forEach(fire)}
+  if(step[i]>old){try{units[i][step[i]-1][0].scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+  updateUI();
+}
+function show(i,mode){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach(function(s,k){s.classList.toggle('active',k===cur)});
+  $('#stage').scrollTop=0;
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+  var len=units[cur].length;
+  if(mode==='all'){step[cur]=len;apply(cur);updateUI()}
+  else{step[cur]=0;apply(cur);setStep(cur,Math.min(1,len))}
+}
+function next(){if(step[cur]<units[cur].length){setStep(cur,step[cur]+1)}else if(cur<slides.length-1){show(cur+1,'fwd')}}
+function prev(){if(step[cur]>1){setStep(cur,step[cur]-1)}else if(cur>0){show(cur-1,'all')}}
+$('#prev').onclick=prev;$('#next').onclick=next;
+document.addEventListener('keydown',function(e){
+  var t=e.target.tagName;
+  if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
+  if($('#index').classList.contains('open')&&e.key!=='Escape'&&e.key!=='i'&&e.key!=='I')return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&t!=='BUTTON')){e.preventDefault();next()}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}
+  else if(e.key==='Home'){show(0,'fwd')}
+  else if(e.key==='End'){show(slides.length-1,'all')}
+  else if(e.key==='a'||e.key==='A'){setStep(cur,units[cur].length)}
+  else if(e.key==='i'||e.key==='I'){$('#index').classList.toggle('open')}
+  else if(e.key==='Escape'){$('#index').classList.remove('open')}
+});
+var tx=null;
+document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',function(e){
+  if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(Math.abs(dx)>70&&!/INPUT|SELECT/.test(e.target.tagName)){if(dx<0){next()}else{prev()}}
+},{passive:true});
+$('#btnTheme').onclick=function(){var d=document.documentElement;d.dataset.theme=(d.dataset.theme==='light'?'dark':'light')};
+$('#btnAll').onclick=function(){document.body.classList.toggle('all');var on=document.body.classList.contains('all');$('#btnAll').textContent=on?'Ver por pasos':'Ver todas';if(!on){show(cur,'all')}};
+$('#btnRev').onclick=function(){setStep(cur,units[cur].length)};
+$('#btnIndex').onclick=function(){$('#index').classList.add('open')};
+$('#index').onclick=function(e){if(e.target.id==='index')$('#index').classList.remove('open')};
+slides.forEach(function(s,i){
+  var b=document.createElement('button');b.textContent=(i+1)+'. '+(s.dataset.title||'');
+  b.onclick=function(){show(i,i>cur?'fwd':'all');$('#index').classList.remove('open')};
+  $('#indexList').appendChild(b);
+});
+$$('[data-ans]').forEach(function(b){var lab=b.textContent;b.onclick=function(){var a=$('#'+b.dataset.ans);a.classList.toggle('show');b.textContent=a.classList.contains('show')?'Ocultar pista':lab}});
+
+/* --- Python syntax highlighter --- */
+var KW='def return if elif else for while in not and or True False None class break continue pass lambda with as try except finally raise del global nonlocal yield assert import from is'.split(' ');
+var BIN='print len range input int str float bool list dict set tuple type enumerate zip map filter sorted max min sum abs round any all isinstance'.split(' ');
+function hl(s){
+  return esc(s).replace(/(#[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b([A-Za-z_][A-Za-z_0-9]*)\b|(\b\d+(?:\.\d+)?\b)/g,
+  function(m,c,st,w,n){
+    if(c)return '<span class="cm">'+c+'</span>';
+    if(st)return '<span class="sv">'+st+'</span>';
+    if(w){if(KW.indexOf(w)>=0)return '<span class="kw">'+w+'</span>';if(BIN.indexOf(w)>=0)return '<span class="fn">'+w+'</span>';return w}
+    if(n)return '<span class="nu">'+n+'</span>';
+    return m;
+  });
+}
+function PY(s){return '<pre class="code">'+hl(s.replace(/^\n/,'').replace(/\s+$/,''))+'</pre>'}
+function OUT(s){return '<div class="out-label">▶ Salida:</div><div class="out">'+esc(s)+'</div>'}
+function ERR(s){return '<div class="out-label">❌ Error:</div><div class="out" style="color:#fca5a5">'+esc(s)+'</div>'}
+function NOTE(m){return '<p class="muted" style="margin:6px 0;font-size:.9rem">'+m+'</p>'}
+function setChips(sel,key,val){$$(sel).forEach(function(b){var v=String(b.dataset[key])===String(val);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v?'true':'false')})}
+function Sel(id,items){
+  var o=$('#'+id+'Opts'),out=$('#'+id+'Out');if(!o)return;
+  items.forEach(function(it,i){var b=document.createElement('button');b.className='chip';b.setAttribute('data-i',i);b.textContent=it.l;o.appendChild(b)});
+  function draw(i){setChips('#'+id+'Opts .chip','i',i);var it=items[i];out.innerHTML=(it.t?'<p style="margin:6px 0 4px;font-size:.93rem">'+it.t+'</p>':'')+(it.code?PY(it.code):'')+it.h()}
+  o.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.chip'):null;if(b&&o.contains(b))draw(+b.getAttribute('data-i'))});
+  draw(0);
+}
+function Ex(sel,groups,what){
+  var card=$(sel);if(!card)return;
+  card.classList.add('prac');
+  var box=document.createElement('div');box.className='pgl';card.insertBefore(box,card.firstChild);
+  var G=groups.map(function(g){return {g:g,seen:{}}});
+  function els(g){return g.items?$$(g.items,card):[]}
+  function update(){
+    $$('.gd',card).forEach(function(e){e.classList.remove('gd');e.removeAttribute('data-gd')});
+    var tot=0,n=0,first=null;
+    G.forEach(function(s){var g=s.g,L=els(g);tot+=L.length;L.forEach(function(e,i){if(s.seen[i])n++});if(!first)L.forEach(function(e,i){if(!s.seen[i]&&!first)first={el:e,txt:g.text}})});
+    var all=tot>0&&n>=tot;
+    if(first&&!all){first.el.classList.add('gd');first.el.setAttribute('data-gd',first.txt||'Pulsa aquí')}
+    var h='<div class="pgt"><b>Explorado:</b> '+n+' de '+tot+' '+(what||'casos')+'</div><div class="pgbar"><i style="width:'+(tot?Math.round(100*Math.min(n,tot)/tot):0)+'%"></i></div>';
+    if(all)h+='<div class="pgdone">✅ ¡Exploraste todos los casos!</div>';
+    box.innerHTML=h;card.classList.toggle('alldone',all);
+  }
+  card.addEventListener('click',function(ev){G.forEach(function(s){var g=s.g;if(g.items)els(g).forEach(function(e,i){if(e.contains(ev.target))s.seen[i]=1})});setTimeout(update,0)});
+  update();
+}
+function ExSel(id,txt,what){Ex('#'+id+'Card',[{items:'#'+id+'Opts .chip',pre:1,text:txt||'Pulsa aquí para ver este caso'}],what||'casos')}
+function Pg(sel,cfg){
+  var card=$(sel),done={},nd=0,total=cfg.total,pcur=0;
+  card.classList.add('prac');
+  var box=document.createElement('div');box.className='pgl';card.insertBefore(box,card.firstChild);
+  function clear(){$$('.gd',card).forEach(function(e){e.classList.remove('gd');e.removeAttribute('data-gd')})}
+  function draw(){
+    var h='<div class="pgt"><b>Resueltos:</b> '+nd+' de '+total+' '+cfg.what+'</div><div class="pgbar"><i style="width:'+Math.round(100*nd/total)+'%"></i></div>';
+    if(nd<total){h+='<div class="pgs">'+cfg.steps.map(function(s,i){return '<span class="pgst'+(i+1===pcur?' on':(i+1<pcur?' ok':''))+'">'+(i+1)+'. '+s[0]+'</span>'}).join('')+'</div>'}
+    else{h+='<div class="pgdone">✅ ¡Perfecto! Resolviste los '+total+' ejercicios.</div>'}
+    box.innerHTML=h;card.classList.toggle('alldone',nd===total);
+  }
+  function guide(k,txt){if(nd>=total)return;pcur=k;clear();var s=cfg.steps[k-1];if(s){var t=$(s[2]);if(t){t.classList.add('gd');t.setAttribute('data-gd',txt||s[1])}}}
+  function pick(last,n){var c=[],i;for(i=0;i<n;i++)if(!done[i]&&i!==last)c.push(i);if(!c.length)for(i=0;i<n;i++)if(i!==last)c.push(i);return c.length?c[Math.floor(Math.random()*c.length)]:0}
+  function res(ok,idx){if(ok&&!done[idx]){done[idx]=1;nd++;draw()}}
+  draw();guide(1);
+  return {guide:guide,pick:pick,res:res};
+}
+
+/* ===== SLIDE 2: función ejemplo ===== */
+(function(){
+  var b=$('#fnEx');if(!b)return;
+  b.innerHTML=PY('# Definir la función\ndef saludar(nombre):\n    mensaje = "Hola, " + nombre + "!"\n    return mensaje\n\n# Llamar la función\nresultado = saludar("Ana")\nprint(resultado)\n\n# Llamarla varias veces\nprint(saludar("Luis"))\nprint(saludar("Sofía"))')+OUT('Hola, Ana!\nHola, Luis!\nHola, Sofía!');
+})();
+
+/* ===== SLIDE 3: tipos de función ===== */
+Sel('ti',[
+  {l:'Sin parámetros, sin return',t:'La función más simple: solo ejecuta instrucciones, no recibe datos ni devuelve nada.',
+   code:'def separador():\n    print("=" * 30)\n\nseparador()\nprint("Título del programa")\nseparador()',
+   h:function(){return OUT('==============================\nTítulo del programa\n==============================')+NOTE('Útil para funciones de utilidad que realizan una acción repetida, como imprimir líneas decorativas.')}},
+  {l:'Con parámetros, sin return',t:'Recibe datos y los usa, pero no devuelve ningún valor (imprime directamente).',
+   code:'def saludar(nombre):\n    print("Hola,", nombre + "!")\n\nsaludar("Ana")\nsaludar("Luis")',
+   h:function(){return OUT('Hola, Ana!\nHola, Luis!')+NOTE('Esta función imprime, pero no devuelve nada. Si haces r = saludar("Ana"), r será None.')}},
+  {l:'Sin parámetros, con return',t:'Realiza un cálculo interno y devuelve el resultado.',
+   code:'def pedir_nombre():\n    nombre = input("Ingresa tu nombre: ")\n    return nombre.upper()\n\nn = pedir_nombre()\nprint("Bienvenido,", n)',
+   h:function(){return OUT('Ingresa tu nombre: ana\nBienvenido, ANA')+NOTE('return nombre.upper() devuelve la cadena en mayúsculas. El valor queda guardado en n.')}},
+  {l:'Con parámetros y return',t:'La forma más completa y común: recibe datos y devuelve un resultado calculado.',
+   code:'def calcular_promedio(notas):\n    return sum(notas) / len(notas)\n\nmis_notas = [4.5, 3.8, 4.0, 4.2]\nprom = calcular_promedio(mis_notas)\nprint(f"Tu promedio es: {prom:.2f}")',
+   h:function(){return OUT('Tu promedio es: 4.12')+NOTE('Esta es la forma más útil. La función recibe la lista y devuelve el promedio calculado.')}}
+]);
+ExSel('ti','Pulsa aquí para ver este tipo de función','tipos');
+
+/* ===== SLIDE 4: parámetros con default ===== */
+Sel('pd',[
+  {l:'Default simple',t:'Un parámetro tiene valor por defecto; el otro no.',
+   code:'def saludar(nombre, saludo="Hola"):\n    print(saludo + ", " + nombre + "!")\n\nsaludar("Ana")            # usa default\nsaludar("Luis", "Hey")    # pasa argumento\nsaludar("María", "Buenos días")',
+   h:function(){return OUT('Hola, Ana!\nHey, Luis!\nBuenos días, María!')+NOTE('"saludo" tiene valor por defecto "Hola". Si no se pasa, se usa ese valor automáticamente.')}},
+  {l:'Varios defaults',t:'Varios parámetros con default. Deben ir al final de la lista.',
+   code:'def crear_usuario(nombre, rol="estudiante", activo=True):\n    print(f"Usuario: {nombre}, Rol: {rol}, Activo: {activo}")\n\ncrear_usuario("Ana")\ncrear_usuario("Luis", "profesor")\ncrear_usuario("María", "admin", False)',
+   h:function(){return OUT('Usuario: Ana, Rol: estudiante, Activo: True\nUsuario: Luis, Rol: profesor, Activo: True\nUsuario: María, Rol: admin, Activo: False')+NOTE('Se pasan solo los argumentos que se quieran cambiar. Los demás usan su valor por defecto.')}},
+  {l:'Argumentos con nombre',t:'Al llamar la función, puedes especificar el nombre del parámetro para mayor claridad.',
+   code:'def conectar(host, puerto=8080, ssl=False):\n    print(f"Conectando a {host}:{puerto} (SSL: {ssl})")\n\nconectar("localhost")\nconectar("servidor.com", ssl=True)\nconectar("web.com", puerto=443, ssl=True)',
+   h:function(){return OUT('Conectando a localhost:8080 (SSL: False)\nConectando a servidor.com:8080 (SSL: True)\nConectando a web.com:443 (SSL: True)')+NOTE('Usar el nombre del parámetro al llamar la función hace el código más legible y evita errores de orden.')}},
+  {l:'Error: orden incorrecto',t:'Los parámetros sin default NO pueden ir después de los que sí tienen default.',
+   code:'# INCORRECTO: b no tiene default pero va después de a que sí tiene\n# def sumar(a=0, b):  <- SyntaxError\n\n# CORRECTO: el que no tiene default va primero\ndef sumar(a, b=0):\n    return a + b\n\nprint(sumar(5))\nprint(sumar(5, 3))',
+   h:function(){return OUT('5\n8')+NOTE('Regla: parámetros SIN default → primero. Parámetros CON default → después.')}}
+]);
+ExSel('pd','Pulsa aquí para ver este caso','casos');
+
+/* ===== SLIDE 5: retorno múltiple ===== */
+Sel('rm',[
+  {l:'Retornar dos valores',t:'Separa los valores con coma en el return. Se devuelve una tupla.',
+   code:'def dividir(a, b):\n    cociente = a // b\n    residuo = a % b\n    return cociente, residuo\n\ncoc, res = dividir(10, 3)\nprint("Cociente:", coc)\nprint("Residuo:", res)',
+   h:function(){return OUT('Cociente: 3\nResidue: 1')+NOTE('return cociente, residuo devuelve la tupla (3, 1). Al asignar coc, res = ..., se desempaca automáticamente.')}},
+  {l:'Retornar tres valores',t:'Puedes retornar tantos valores como necesites.',
+   code:'def estadisticas(nums):\n    return min(nums), max(nums), sum(nums)/len(nums)\n\nnotas = [4.5, 3.8, 5.0, 4.2, 3.9]\nminimo, maximo, promedio = estadisticas(notas)\nprint(f"Min: {minimo}, Max: {maximo}, Prom: {promedio:.2f}")',
+   h:function(){return OUT('Min: 3.8, Max: 5.0, Prom: 4.28')+NOTE('El desempaque a, b, c = funcion() es muy limpio. El número de variables debe coincidir con los valores retornados.')}},
+  {l:'Guardar como tupla',t:'También puedes guardar el resultado completo sin desempacar.',
+   code:'def rango_temperatura(datos):\n    return min(datos), max(datos)\n\ntemps = [22, 18, 25, 20, 30, 15]\nresultado = rango_temperatura(temps)   # es una tupla\nprint(resultado)\nprint("Tipo:", type(resultado))\nprint("Mínima:", resultado[0])',
+   h:function(){return OUT('(15, 30)\nTipo: <class \'tuple\'>\nMínima: 15')+NOTE('Guardar como tupla es útil cuando no sabes cuántos valores retorna o quieres pasarlos a otra función.')}},
+  {l:'Retorno con return temprano',t:'return detiene la función de inmediato, aunque haya más código después.',
+   code:'def clasificar(nota):\n    if nota >= 4.0:\n        return "Excelente"\n    elif nota >= 3.0:\n        return "Aprobado"\n    return "Reprobado"   # solo llega aquí si nota < 3.0\n\nprint(clasificar(4.5))\nprint(clasificar(3.2))\nprint(clasificar(2.8))',
+   h:function(){return OUT('Excelente\nAprobado\nReprobado')+NOTE('Cada return termina la función. No se necesita elif después de if con return: si entra al if, ya no llega al elif.')}}
+]);
+ExSel('rm','Pulsa aquí para ver este caso','casos');
+
+/* ===== SLIDE 6: locales vs globales ===== */
+Sel('scope',[
+  {l:'Variable local',t:'Una variable definida dentro de una función solo existe ahí dentro.',
+   code:'def calcular():\n    resultado = 42   # variable local\n    return resultado\n\nprint(calcular())    # funciona\n# print(resultado)  <- NameError: no existe fuera',
+   h:function(){return OUT('42')+NOTE('"resultado" solo existe mientras calcular() se ejecuta. Afuera, Python no sabe qué es esa variable.')}},
+  {l:'Variable global (solo lectura)',t:'Una función puede leer una variable global sin declarar nada.',
+   code:'mensaje = "Hola desde global"\n\ndef mostrar():\n    print(mensaje)   # lee la variable global\n\nmostrar()\nprint(mensaje)',
+   h:function(){return OUT('Hola desde global\nHola desde global')+NOTE('Leer una global dentro de una función funciona directamente. El problema viene cuando intentas modificarla.')}},
+  {l:'Modificar global (error clásico)',t:'Si asignas dentro de la función, Python crea una nueva variable local, no modifica la global.',
+   code:'x = 10\n\ndef cambiar():\n    x = 99   # crea una variable LOCAL llamada x\n    print("Dentro:", x)\n\ncambiar()\nprint("Fuera:", x)   # la global no cambió',
+   h:function(){return OUT('Dentro: 99\nFuera: 10')+NOTE('x = 99 dentro de cambiar() crea una variable LOCAL x. La variable global x = 10 no se toca. ¡Este es el error más común!')}},
+  {l:'global (con precaución)',t:'La palabra clave global permite modificar una variable global desde dentro de una función.',
+   code:'contador = 0\n\ndef incrementar():\n    global contador\n    contador += 1\n\nincrementar()\nincrementar()\nincrementar()\nprint("Contador:", contador)',
+   h:function(){return OUT('Contador: 3')+NOTE('global contador le dice a Python que la variable contador es la del scope global. Úsalo poco: es mejor pasar parámetros y retornar.')}}
+]);
+ExSel('scope','Pulsa aquí para ver este caso','casos');
+
+/* ===== SLIDE 7: listas como argumentos ===== */
+Sel('mut',[
+  {l:'La función modifica la lista original',t:'Como la lista se pasa por referencia, los cambios dentro afectan la lista afuera.',
+   code:'def agregar_elemento(lista, valor):\n    lista.append(valor)\n\nnumeros = [1, 2, 3]\nagregar_elemento(numeros, 99)\nprint(numeros)   # la lista original cambió',
+   h:function(){return OUT('[1, 2, 3, 99]')+NOTE('"lista" dentro de la función y "numeros" afuera apuntan al mismo objeto. append() modifica ese objeto compartido.')}},
+  {l:'Pasar una copia para no modificar el original',t:'Si quieres proteger la lista original, pasa una copia con list() o con [:].',
+   code:'def ordenar_sin_cambiar(lista):\n    copia = lista[:]   # copia independiente\n    copia.sort()\n    return copia\n\noriginal = [5, 2, 8, 1, 9]\nordenada = ordenar_sin_cambiar(original)\nprint("Original:", original)\nprint("Ordenada:", ordenada)',
+   h:function(){return OUT('Original: [5, 2, 8, 1, 9]\nOrdenada: [1, 2, 5, 8, 9]')+NOTE('lista[:] crea una copia superficial. También puedes usar list(lista). Así, el sort() no afecta a la original.')}},
+  {l:'Enteros NO se modifican',t:'Los tipos inmutables (int, str, float) no pueden modificarse dentro de la función.',
+   code:'def intentar_cambiar(n):\n    n = 999   # crea una variable local, no cambia el original\n    print("Dentro:", n)\n\nx = 10\nintentar_cambiar(x)\nprint("Fuera:", x)   # x no cambió',
+   h:function(){return OUT('Dentro: 999\nFuera: 10')+NOTE('n = 999 crea una nueva variable local. Los enteros son inmutables: nunca se puede cambiar su valor desde otra función.')}},
+  {l:'Comparativa',t:'Resumen visual de la diferencia entre mutables e inmutables.',
+   code:'def probar(lista, numero):\n    lista.append(0)   # modifica la lista original\n    numero += 100     # crea copia local, no modifica el original\n    print("Dentro - lista:", lista, "numero:", numero)\n\nmi_lista = [1, 2, 3]\nmi_num = 5\nprobar(mi_lista, mi_num)\nprint("Fuera - lista:", mi_lista, "numero:", mi_num)',
+   h:function(){return OUT('Dentro - lista: [1, 2, 3, 0] numero: 105\nFuera - lista: [1, 2, 3, 0] numero: 5')+NOTE('La lista se modificó porque es mutable y se pasa por referencia. El número no cambió porque es inmutable.')}}
+]);
+ExSel('mut','Pulsa aquí para ver este caso','casos');
+
+/* ===== SLIDE 8: parámetros vs argumentos ===== */
+(function(){
+  var b=$('#pvaEx');if(!b)return;
+  b.innerHTML=PY('# PARÁMETROS: nombres en la definición\ndef calcular_area(base, altura):\n    #              ^^^^ ^^^^^^  <- parámetros\n    return base * altura\n\n# ARGUMENTOS: valores en la llamada\narea = calcular_area(5, 3)\n#                    ^ ^   <- argumentos\nprint("Área:", area)\n\n# También puedes usar argumentos con nombre (keyword arguments)\narea2 = calcular_area(altura=4, base=6)  # orden no importa\nprint("Área2:", area2)')+OUT('Área: 15\nÁrea2: 24');
+})();
+
+/* ===== SLIDE 9: errores frecuentes ===== */
+Sel('err',[
+  {l:'Olvidar return',t:'La función imprime pero no retorna. Al usar su resultado, se obtiene None.',
+   code:'def sumar(a, b):\n    print(a + b)   # imprime, pero no retorna\n\nresultado = sumar(3, 5)\nprint("Resultado:", resultado)   # None!',
+   h:function(){return OUT('8\nResultado: None')+ERR('None')+NOTE('La función imprime 8 correctamente, pero no devuelve nada. resultado queda con None. ¡Usa return en lugar de print!')}},
+  {l:'NameError: variable local usada afuera',t:'Intentar usar una variable local fuera de la función.',
+   code:'def calcular():\n    total = 100 + 50   # variable LOCAL\n    return total\n\ncalcular()   # llama la función pero no guarda el resultado\n# print(total)   <- NameError: total no existe aquí',
+   h:function(){return ERR("NameError: name 'total' is not defined")+NOTE('"total" solo existe dentro de calcular(). Para usar su valor afuera, guarda el resultado: resultado = calcular()')}},
+  {l:'TypeError: argumentos incorrectos',t:'Llamar la función con el número incorrecto de argumentos.',
+   code:'def saludar(nombre, apellido):\n    print("Hola,", nombre, apellido)\n\n# saludar("Ana")   <- TypeError: falta un argumento\nsaludar("Ana", "García")   # correcto',
+   h:function(){return ERR("TypeError: saludar() missing 1 required positional argument: 'apellido'")+OUT('Hola, Ana García')+NOTE('La función tiene 2 parámetros obligatorios. Si llamas con uno solo, Python lanza TypeError.')}},
+  {l:'Reutilizar bien las funciones',t:'La ventaja de usar funciones: llamarlas con diferentes argumentos.',
+   code:'def calcular_nota_final(parcial1, parcial2, final):\n    return parcial1*0.3 + parcial2*0.3 + final*0.4\n\nana = calcular_nota_final(4.5, 4.0, 3.8)\nluis = calcular_nota_final(3.5, 4.2, 4.5)\nprint(f"Ana: {ana:.2f}")\nprint(f"Luis: {luis:.2f}")',
+   h:function(){return OUT('Ana: 4.12\nLuis: 4.11')+NOTE('La misma función se llama dos veces con diferentes argumentos. Esta reutilización es exactamente para lo que sirven las funciones.')}}
+]);
+ExSel('err','Pulsa aquí para ver este caso','casos');
+
+/* ===== SLIDE 10: ¿qué imprime? ===== */
+(function(){
+  var Q=[
+    {code:'def sumar(a, b):\n    return a + b\n\nresultado = sumar(3, 5)\nprint(resultado)',
+     o:['8','35','None','Error'],a:0,
+     e:'sumar(3,5) devuelve 3+5=8. resultado guarda ese valor. print(resultado) imprime 8.'},
+    {code:'def saludar(nombre="mundo"):\n    print("Hola", nombre)\n\nsaludar()\nsaludar("Ana")',
+     o:['Hola mundo\nHola Ana','Hola\nHola Ana','Error','None\nHola Ana'],a:0,
+     e:'saludar() usa el default "mundo": imprime "Hola mundo". saludar("Ana") pasa "Ana": imprime "Hola Ana".'},
+    {code:'x = 10\n\ndef cambiar():\n    x = 99\n\ncambiar()\nprint(x)',
+     o:['10','99','None','Error'],a:0,
+     e:'x = 99 dentro de cambiar() crea una variable LOCAL. La variable global x = 10 no se modifica.'},
+    {code:'def dividir(a, b):\n    return a // b, a % b\n\nq, r = dividir(10, 3)\nprint(q, r)',
+     o:['3 1','3.33 1','(3, 1)','Error'],a:0,
+     e:'dividir retorna la tupla (3, 1). q, r = (3, 1) desempaca: q=3, r=1. print(q, r) imprime "3 1".'},
+    {code:'def agregar(lista, valor):\n    lista.append(valor)\n\nnums = [1, 2, 3]\nagregar(nums, 99)\nprint(nums)',
+     o:['[1, 2, 3, 99]','[1, 2, 3]','Error','None'],a:0,
+     e:'La lista se pasa por referencia. append(99) modifica la lista original. nums queda como [1, 2, 3, 99].'},
+    {code:'def doble(n):\n    return n * 2\n\nresultado = doble(doble(3))\nprint(resultado)',
+     o:['12','6','9','Error'],a:0,
+     e:'doble(3) devuelve 6. doble(6) devuelve 12. resultado = 12.'}
+  ];
+  var last=-1,idx=-1;
+  var P=Pg('#trCard',{total:Q.length,what:'ejercicios',steps:[['Ver código','Pulsa aquí para comenzar','#trNew'],['Elegir salida','Elige qué imprime el código','#trOpts']]});
+  $('#trNew').onclick=function(){
+    idx=P.pick(last,Q.length);last=idx;
+    var q=Q[idx];
+    $('#trSql').innerHTML=PY(q.code);
+    var o=$('#trOpts');o.innerHTML='';
+    q.o.forEach(function(t,i){var b=document.createElement('button');b.className='chip';b.textContent=t;b.setAttribute('data-k',i);o.appendChild(b)});
+    $('#trFb').className='fb2';$('#trFb').innerHTML='¿Qué imprime en la consola?';P.guide(2);
+  };
+  $('#trOpts').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.chip'):null;if(!b||idx<0)return;
+    var ok=+b.getAttribute('data-k')===Q[idx].a,fb=$('#trFb');
+    fb.className='fb2 '+(ok?'ok':'no');
+    if(ok){fb.innerHTML='✅ ¡Correcto! '+Q[idx].e;P.res(true,idx);P.guide(1,'Pulsa para otro ejercicio')}
+    else{fb.innerHTML='❌ No exactamente. Traza el código paso a paso y vuelve a intentarlo.';P.res(false,idx)}
+  });
+  P.guide(1);
+})();
+
+/* ===== QUIZ ===== */
+(function(){
+  var Q=[
+    {q:'¿Qué palabra clave se usa para definir una función en Python?',
+     o:['function','fn','def','func'],a:2,
+     e:'La palabra clave es def. La sintaxis es: def nombre_funcion(parámetros):'},
+    {q:'¿Qué devuelve una función sin return?',
+     o:['0','""','None','Error'],a:2,
+     e:'Toda función sin return (o con return vacío) devuelve None automáticamente.'},
+    {q:'¿Cuál es la diferencia entre parámetro y argumento?',
+     o:['Son sinónimos','Parámetro es el nombre en la definición; argumento, el valor en la llamada','Argumento es el nombre en la definición; parámetro, el valor en la llamada','Un parámetro es global; un argumento es local'],a:1,
+     e:'Parámetro: nombre que aparece en def. Argumento: valor concreto que se pasa al llamar.'},
+    {q:'¿Qué imprime print(sumar(3,4)) si def sumar(a,b): return a+b?',
+     o:['7','ab','None','Error'],a:0,
+     e:'sumar(3,4) devuelve 7. print(7) imprime 7.'},
+    {q:'¿Cómo se definen parámetros con valor por defecto?',
+     o:['def f(a, b := 0)','def f(a, b = 0)','def f(a, b default 0)','def f(a, b | 0)'],a:1,
+     e:'La sintaxis es b = 0 dentro de los paréntesis de def. Los parámetros con default van al final.'},
+    {q:'¿Qué ocurre si una función retorna a, b (dos valores)?',
+     o:['Error de sintaxis','Retorna solo el primero','Retorna una tupla (a, b)','Retorna a más b'],a:2,
+     e:'return a, b devuelve la tupla (a, b). Puedes desempacar con x, y = funcion().'},
+    {q:'¿Una variable definida dentro de una función se puede usar afuera?',
+     o:['Sí, siempre','Sí, si es global','No, es una variable local que solo existe dentro','Solo si se imprime dentro'],a:2,
+     e:'Las variables locales solo existen mientras la función se ejecuta. Afuera, provocan NameError.'},
+    {q:'¿Qué pasa si modificas una lista dentro de una función?',
+     o:['Nada, las funciones no pueden modificar listas','La función lanza un error','Los cambios se ven afuera, porque las listas se pasan por referencia','Se crea una copia automática'],a:2,
+     e:'Las listas son mutables y se pasan por referencia. append(), remove(), sort() etc. modifican la lista original.'},
+    {q:'¿Cuál es la forma correcta de definir una función con un parámetro obligatorio y uno opcional?',
+     o:['def f(a=0, b):','def f(b, a=0):','def f(a, b, a=0):','def f(a=0, b=1):'],a:1,
+     e:'El parámetro sin default (b) va primero; el que tiene default (a=0) va después. No al revés.'},
+    {q:'¿Cuál es una ventaja principal de usar funciones?',
+     o:['Hacen el programa más lento','Permiten reutilizar el código sin repetirlo','Solo se pueden usar una vez','Siempre devuelven números'],a:1,
+     e:'Las funciones permiten definir un bloque de código una vez y usarlo muchas veces, con diferentes argumentos.'}
+  ];
+  var score=0,done=0;
+  function build(){
+    var box=$('#quizBox');box.innerHTML='';score=0;done=0;
+    $('#quizRes').style.display='none';
+    Q.forEach(function(q,qi){
+      var d=document.createElement('div');d.className='card q';
+      d.innerHTML='<b>'+(qi+1)+'. '+esc(q.q)+'</b><div class="opts"></div><div class="fb"></div>';
+      var o=$('.opts',d),answered=false;
+      q.o.forEach(function(t,oi){
+        var b=document.createElement('button');b.className='opt';b.textContent=t;
+        b.onclick=function(){
+          if(answered)return;answered=true;done++;
+          var nx=box.children[done];if(nx){nx.style.display='';try{nx.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+          var ok=oi===q.a;if(ok)score++;
+          b.classList.add(ok?'ok':'no');if(!ok)o.children[q.a].classList.add('ok');
+          $('.fb',d).innerHTML=(ok?'✅ ¡Correcto! ':'❌ No. ')+q.e;
+          if(done===Q.length){var r=$('#quizRes');r.style.display='block';r.innerHTML='<h3 style="margin:0">Resultado: '+score+' / '+Q.length+(score>=9?' 🎉':'')+'</h3><p>'+(score>=8?'¡Excelente dominio de funciones!':'Repasa las diapositivas y vuelve a intentarlo.')+'</p>'}
+        };
+        o.appendChild(b);
+      });
+      box.appendChild(d);if(qi>0)d.style.display='none';
+    });
+  }
+  $('#quizReset').onclick=build;build();
+})();
+
+/* --- inicio --- */
+var start=parseInt((location.hash||'').replace('#',''),10);
+buildUnits();
+show(isNaN(start)?0:start-1,isNaN(start)?'fwd':'all');
+if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches){document.documentElement.dataset.theme='light'}
+})();
+</script>
+</body>
+</html>
